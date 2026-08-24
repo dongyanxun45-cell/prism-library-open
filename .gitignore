@@ -1,0 +1,49 @@
+# Build and packaging outputs
+build/
+dist/
+*.spec
+!PrismLibrary.spec
+*.dmg
+*.pkg
+*.zip
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+config.json
+marks.json
+*.pem
+*.key
+
+# User libraries and copyrighted documents
+data/
+.local-data/
+.demo-data/
+.test-data/
+*.sqlite
+*.sqlite3
+*.db
+*.pdf
+!demo/Open_Epidemiology_Notes.pdf
+*.log
+
+# macOS and editor state
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+.webvenv/
+
+# Downloaded model assets (large, re-downloadable)
+models/

@@ -1,0 +1,3391 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>棱镜书库</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   棱镜书库 · UI 设计系统 v2（2026-08-16）
+   视觉：黑白高对比 + 后现代棱镜彩虹 —— A 三棱镜 → I 菲涅耳透镜 → 彩虹平行出射光
+   动效规范：Emil Kowalski design-engineering（进场 ease-out ≤300ms、
+   按压 scale(0.97)、菜单锚定触发点、结果 stagger、高频操作零动画）
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 令牌 · 后现代棱镜（默认即暗色，杜绝闪白）
+   主色黑白高对比；彩虹以硬切色带出现（棱镜色散，孟菲斯式），不做细腻渐变 */
+:root {
+  --bg: #050505;
+  --sidebar-bg: rgba(10, 10, 10, .72);
+  --panel: rgba(20, 20, 20, .78);
+  --panel-solid: #141414;
+  --panel-2: rgba(28, 28, 28, .94);
+  --line: rgba(255, 255, 255, .12);
+  --line-strong: rgba(255, 255, 255, .34);
+  --gold: #ffffff;
+  --gold-bright: #ffffff;
+  --gold-deep: #8a8a8a;
+  --gold-soft: rgba(255, 255, 255, .07);
+  --gold-softer: rgba(255, 255, 255, .04);
+  --on-gold: #050505;
+  --text: #f2f2ee;
+  --muted: #8f8f8a;
+  --ok: #7fbd94;
+  --ok-bg: rgba(63, 112, 84, .14);
+  --err: #de8a7e;
+  --err-bg: rgba(160, 74, 62, .16);
+  --code-bg: rgba(0, 0, 0, .32);
+  --input-bg: rgba(8, 8, 8, .6);
+  --mark-bg: rgba(255, 255, 255, .16);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 16px;
+  --grad-gold: linear-gradient(180deg, #ffffff 0%, #e4e4e0 100%);
+  --grad-gold-hover: linear-gradient(180deg, #ffffff 0%, #f2f2ee 100%);
+  /* 棱镜色散（硬切色带 · 后现代） */
+  --rainbow: linear-gradient(90deg, #ff8a7a, #ffb35c, #ffe08a, #7fd8a4, #7cc0f8, #c0a6ff);
+  --rainbow-v: linear-gradient(180deg, #ff8a7a, #ffb35c, #ffe08a, #7fd8a4, #7cc0f8, #c0a6ff);
+  --grad-beam: linear-gradient(90deg, rgba(255, 138, 122, 0), rgba(255, 138, 122, .42) 18%, rgba(255, 179, 92, .42) 34%, rgba(255, 224, 138, .38) 50%, rgba(127, 216, 164, .40) 66%, rgba(124, 192, 248, .42) 82%, rgba(192, 166, 255, .42) 100%, rgba(192, 166, 255, 0) 100%);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .44, 1);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, .05), 0 10px 30px rgba(0, 0, 0, .30);
+  --shadow-float: inset 0 1px 0 rgba(255, 255, 255, .07), 0 22px 54px rgba(0, 0, 0, .55);
+  --shadow-gold: 0 2px 12px rgba(255, 255, 255, .14);
+  --blur-panel: 16px;
+  --blur-float: 24px;
+}
+
+/* ── 令牌 · 纸白墨黑（浅色主题：白底黑字，黑白高对比，彩虹点缀） ── */
+:root[data-theme="light"] {
+  --bg: #f6f6f4;
+  --sidebar-bg: rgba(255, 255, 255, .8);
+  --panel: rgba(255, 255, 255, .88);
+  --panel-solid: #ffffff;
+  --panel-2: rgba(255, 255, 255, .97);
+  --line: rgba(0, 0, 0, .12);
+  --line-strong: rgba(0, 0, 0, .3);
+  --gold: #111111;
+  --gold-bright: #000000;
+  --gold-deep: #555555;
+  --gold-soft: rgba(0, 0, 0, .05);
+  --gold-softer: rgba(0, 0, 0, .028);
+  --on-gold: #ffffff;
+  --text: #1a1a18;
+  --muted: #767672;
+  --ok: #2e7d4f;
+  --ok-bg: rgba(46, 125, 79, .1);
+  --err: #b33a3a;
+  --err-bg: rgba(179, 58, 58, .09);
+  --code-bg: rgba(0, 0, 0, .045);
+  --input-bg: rgba(255, 255, 255, .85);
+  --mark-bg: rgba(255, 205, 90, .5);
+  --grad-gold: linear-gradient(180deg, #1a1a18 0%, #000000 100%);
+  --grad-gold-hover: linear-gradient(180deg, #2a2a28 0%, #111111 100%);
+  --grad-beam: linear-gradient(90deg, rgba(255, 138, 122, 0), rgba(255, 138, 122, .35) 18%, rgba(255, 179, 92, .35) 34%, rgba(255, 224, 138, .3) 50%, rgba(127, 216, 164, .32) 66%, rgba(124, 192, 248, .35) 82%, rgba(192, 166, 255, .35) 100%, rgba(192, 166, 255, 0) 100%);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, .9), 0 8px 24px rgba(30, 30, 30, .06);
+  --shadow-float: inset 0 1px 0 rgba(255, 255, 255, .95), 0 18px 44px rgba(30, 30, 30, .13);
+  --shadow-gold: 0 2px 10px rgba(0, 0, 0, .18);
+  --blur-panel: 14px;
+  --blur-float: 22px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif;
+  background: var(--bg); color: var(--text);
+  display: flex; height: 100vh; overflow: hidden;
+  font-optical-sizing: auto;
+}
+
+/* ══ 光学空间 · 后现代棱镜：一束光从一角爆发，硬切色带色散（孟菲斯式） ══ */
+body::before {
+  content: ''; position: fixed; pointer-events: none; z-index: 0;
+  left: 250px; right: 0; top: 0; bottom: 0;
+  background:
+    /* 左上爆发点：硬切彩虹扇形（conic 分段色带） */
+    conic-gradient(from 214deg at 36% 10%,
+      transparent 0deg 6deg,
+      rgba(255, 138, 122, .13) 6deg 9deg, transparent 9deg 11deg,
+      rgba(255, 179, 92, .13) 11deg 14deg, transparent 14deg 16deg,
+      rgba(255, 224, 138, .12) 16deg 19deg, transparent 19deg 21deg,
+      rgba(127, 216, 164, .12) 21deg 24deg, transparent 24deg 26deg,
+      rgba(124, 192, 248, .13) 26deg 29deg, transparent 29deg 31deg,
+      rgba(192, 166, 255, .13) 31deg 34deg, transparent 34deg 60deg),
+    /* 斜穿屏幕的硬切彩虹带 */
+    linear-gradient(13deg, transparent 0 55.4%, rgba(255, 138, 122, .10) 55.6% 56.2%, rgba(255, 179, 92, .10) 56.2% 56.8%, rgba(255, 224, 138, .09) 56.8% 57.4%, rgba(127, 216, 164, .09) 57.4% 58%, rgba(124, 192, 248, .10) 58% 58.6%, rgba(192, 166, 255, .10) 58.6% 59.2%, transparent 59.4%),
+    /* 右下色散微光 */
+    radial-gradient(640px 500px at 82% 88%, rgba(124, 192, 248, .05), transparent 64%);
+}
+body::after {
+  content: ''; position: fixed; pointer-events: none; z-index: 0;
+  right: -190px; bottom: -250px; width: 570px; height: 570px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow:
+    0 0 0 38px rgba(255, 138, 122, .018),
+    0 0 0 76px rgba(127, 216, 164, .014),
+    0 0 0 114px rgba(192, 166, 255, .012);
+}
+:root[data-theme="light"] body::before {
+  background:
+    conic-gradient(from 214deg at 36% 10%,
+      transparent 0deg 6deg,
+      rgba(255, 138, 122, .10) 6deg 9deg, transparent 9deg 11deg,
+      rgba(255, 179, 92, .10) 11deg 14deg, transparent 14deg 16deg,
+      rgba(255, 224, 138, .09) 16deg 19deg, transparent 19deg 21deg,
+      rgba(127, 216, 164, .09) 21deg 24deg, transparent 24deg 26deg,
+      rgba(124, 192, 248, .10) 26deg 29deg, transparent 29deg 31deg,
+      rgba(192, 166, 255, .10) 31deg 34deg, transparent 34deg 60deg),
+    linear-gradient(13deg, transparent 0 55.4%, rgba(255, 138, 122, .07) 55.6% 56.2%, rgba(255, 179, 92, .07) 56.2% 56.8%, rgba(255, 224, 138, .06) 56.8% 57.4%, rgba(127, 216, 164, .06) 57.4% 58%, rgba(124, 192, 248, .07) 58% 58.6%, rgba(192, 166, 255, .07) 58.6% 59.2%, transparent 59.4%);
+}
+:root[data-theme="light"] body::after {
+  border-color: rgba(0, 0, 0, .06);
+  box-shadow:
+    0 0 0 38px rgba(255, 138, 122, .014),
+    0 0 0 76px rgba(127, 216, 164, .01),
+    0 0 0 114px rgba(192, 166, 255, .008);
+}
+.sidebar, .main { position: relative; z-index: 1; }
+
+/* ══ 滚动条（金色细条，克制） ══ */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 174, 98, .14);
+  border-radius: 999px; border: 2px solid transparent; background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(212, 174, 98, .3); }
+:root[data-theme="light"] ::-webkit-scrollbar-thumb { background-color: rgba(143, 98, 39, .18); }
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background-color: rgba(143, 98, 39, .34); }
+
+/* ── 左侧书库 ── */
+.sidebar {
+  width: 250px; min-width: 250px;
+  background: var(--sidebar-bg);
+  -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(1.2);
+  backdrop-filter: blur(var(--blur-panel)) saturate(1.2);
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, .16);
+}
+:root[data-theme="light"] .sidebar { box-shadow: 8px 0 24px rgba(93, 71, 40, .05); }
+
+/* 品牌区：光路徽记 + 字标 */
+.brand { padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 9.5px;
+  box-shadow: var(--shadow-gold), inset 0 0 0 1px rgba(212, 174, 98, .18);
+  filter: drop-shadow(0 0 10px rgba(212, 174, 98, .12));
+}
+.brand-text { min-width: 0; }
+.brand h1 {
+  font-size: 16.5px; font-weight: 700; color: var(--gold-bright);
+  letter-spacing: .5px; white-space: nowrap; line-height: 1.25;
+}
+.brand p { font-size: 9.5px; color: var(--muted); letter-spacing: 1.6px; margin-top: 3px; white-space: nowrap; }
+.brand-status { font-size: 11px; color: var(--muted); margin-top: 9px; display: flex; align-items: center; gap: 6px; }
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft), 0 0 10px rgba(212, 174, 98, .5);
+  animation: statusBreath 2.8s ease-in-out infinite;
+}
+@keyframes statusBreath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+.lib-title {
+  padding: 14px 20px 8px; font-size: 12px; color: var(--muted);
+  letter-spacing: 2px; display: flex; justify-content: space-between; align-items: center;
+}
+.lib-count {
+  font-size: 11px; background: var(--gold-soft); color: var(--gold-bright);
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap;
+  letter-spacing: .5px;
+}
+.book-list { flex: 1; overflow-y: auto; padding: 4px 10px 12px; }
+.book-item, .folder-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px; border-radius: 9px; margin-bottom: 2px;
+  font-size: 13px; white-space: nowrap; overflow: hidden; cursor: pointer;
+  user-select: none;
+  transition: background-color .12s ease, box-shadow .12s ease;
+}
+.book-item:hover, .folder-item:hover { background: var(--gold-soft); }
+.book-item.selected, .folder-item.selected {
+  background: var(--gold-soft);
+  box-shadow: inset 2px 0 0 var(--gold);
+  color: var(--gold-bright);
+}
+.book-item .name, .folder-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.book-item .n, .folder-item .n { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.folder-item { font-weight: 600; color: var(--text); }
+.folder-item .arrow {
+  font-size: 10px; color: var(--muted); width: 14px; display: inline-block;
+  transition: transform .16s var(--ease-out); cursor: pointer; text-align: center; flex-shrink: 0;
+}
+.folder-item .arrow.open { transform: rotate(90deg); }
+.folder-children { padding-left: 16px; overflow: hidden; }
+.book-empty { font-size: 12px; color: var(--muted); padding: 16px 12px; line-height: 1.7; }
+/* 单色 emoji：黑白主题下统一为灰白，不破坏黑白+彩虹的视觉语言 */
+.ico {
+  font-style: normal; flex-shrink: 0; display: inline-block; width: 17px; text-align: center;
+  filter: grayscale(1) brightness(1.3);
+}
+:root[data-theme="light"] .ico { filter: grayscale(1) brightness(.5); }
+
+/* ── 右键菜单（从点击处进场，锚定左上） ── */
+.ctx-menu {
+  position: fixed; z-index: 300; min-width: 168px;
+  background: var(--panel-2);
+  -webkit-backdrop-filter: blur(var(--blur-float));
+  backdrop-filter: blur(var(--blur-float));
+  border: 1px solid var(--line); border-radius: 12px;
+  padding: 5px; box-shadow: var(--shadow-float);
+  transform-origin: top left;
+  animation: menuIn .16s var(--ease-out);
+}
+@keyframes menuIn {
+  from { transform: scale(.96) translateY(-2px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.ctx-menu .item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  transition: background-color .12s ease, color .12s ease;
+}
+.ctx-menu .item:hover { background: var(--gold-soft); color: var(--gold-bright); }
+.ctx-menu .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.sidebar-footer { padding: 10px 20px 14px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+
+/* ── 主区 ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px;
+  background: var(--sidebar-bg);
+  -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(1.2);
+  backdrop-filter: blur(var(--blur-panel)) saturate(1.2);
+  border-bottom: 1px solid var(--line);
+  /* 顶栏整体提升为独立 stacking context：
+     防止下方 backdrop-filter 元素（搜索框/卡片）在 WebKit 中盖住引擎菜单 */
+  position: relative; z-index: 5;
+}
+.topbar .title { font-size: 15px; font-weight: 600; white-space: nowrap; letter-spacing: .2px; }
+.btn-upload {
+  display: flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 18px;
+  background: var(--grad-gold); color: var(--on-gold); border: none; border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  box-shadow: var(--shadow-gold);
+  transition: transform .13s var(--ease-out), box-shadow .18s ease, filter .18s ease;
+}
+.btn-upload:hover { box-shadow: 0 4px 18px rgba(201, 162, 84, .3); filter: brightness(1.04); }
+.btn-upload:active { transform: scale(.97); transition-duration: .08s; }
+.btn-upload:disabled { opacity: .55; cursor: wait; }
+.engine-picker { position: relative; }
+.engine-btn {
+  display: flex; align-items: center; gap: 5px;
+  height: 34px; padding: 0 13px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: border-color .15s ease, color .15s ease, transform .13s var(--ease-out);
+}
+.engine-btn:hover { border-color: var(--line-strong); color: var(--gold-bright); }
+.engine-btn:active { transform: scale(.97); transition-duration: .08s; }
+.engine-btn .caret { font-size: 10px; color: var(--muted); transition: transform .16s var(--ease-out); }
+.engine-menu {
+  position: absolute; top: 40px; left: 0; z-index: 200;
+  background: var(--panel-2);
+  -webkit-backdrop-filter: blur(var(--blur-float));
+  backdrop-filter: blur(var(--blur-float));
+  border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow-float); padding: 5px; min-width: 168px;
+  transform-origin: top left;
+  animation: menuIn .16s var(--ease-out);
+}
+.engine-menu-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 8px 12px; border-radius: 8px; font-size: 12.5px; cursor: pointer; white-space: nowrap;
+  transition: background-color .12s ease, color .12s ease;
+}
+.engine-menu-item:hover { background: var(--gold-soft); }
+.engine-menu-item.active { color: var(--gold-bright); font-weight: 600; }
+.engine-menu-item .check { visibility: hidden; font-size: 11px; }
+.engine-menu-item.active .check { visibility: visible; }
+
+/* ── 搜索区 ── */
+.search-zone { padding: 24px 28px 6px; }
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(var(--blur-panel));
+  backdrop-filter: blur(var(--blur-panel));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 6px 6px 6px 18px; height: 54px;
+  box-shadow: var(--shadow-card);
+  transition: border-color .18s ease, box-shadow .22s ease;
+}
+.search-box input {
+  flex: 1; border: none; outline: none; font-size: 15px; background: transparent; color: var(--text);
+}
+.search-box input::placeholder { color: var(--muted); opacity: .7; }
+/* 聚焦：白色描边 + 一抹色散微光（后现代棱镜） */
+.search-box:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card), 0 0 0 3px rgba(255, 255, 255, .09), 0 0 22px rgba(124, 192, 248, .12);
+}
+:root[data-theme="light"] .search-box:focus-within {
+  box-shadow: var(--shadow-card), 0 0 0 3px rgba(0, 0, 0, .06), 0 0 18px rgba(124, 192, 248, .16);
+}
+.btn-search {
+  height: 42px; padding: 0 18px;
+  background: var(--grad-gold); color: var(--on-gold); border: none; border-radius: 10px;
+  font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  box-shadow: var(--shadow-gold);
+  transition: transform .13s var(--ease-out), box-shadow .18s ease, filter .18s ease;
+}
+.btn-search:hover { box-shadow: 0 4px 16px rgba(201, 162, 84, .28); filter: brightness(1.05); }
+.btn-search:active { transform: scale(.97); transition-duration: .08s; }
+
+.hint { padding: 10px 30px 2px; font-size: 12px; color: var(--muted); letter-spacing: .3px; }
+/* 搜索区底部一条极淡的色散细线（光的隐喻，不抢眼） */
+.hint::after {
+  content: ''; display: block; height: 1px; margin-top: 10px;
+  background: var(--grad-beam); opacity: .55;
+}
+
+/* ── 结果区 ── */
+.results { flex: 1; overflow-y: auto; padding: 10px 28px 28px; }
+.result-card {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(var(--blur-panel));
+  backdrop-filter: blur(var(--blur-panel));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 18px; margin-bottom: 12px;
+  box-shadow: var(--shadow-card);
+  animation: cardIn .3s var(--ease-out) backwards;
+  transition: border-color .18s ease, transform .18s var(--ease-out), box-shadow .18s ease;
+}
+/* 结果阶梯进场（AI 卡是第 1 个，结果从第 2 个起，30-45ms 一档） */
+.result-card:nth-child(2) { animation-delay: .03s; }
+.result-card:nth-child(3) { animation-delay: .07s; }
+.result-card:nth-child(4) { animation-delay: .11s; }
+.result-card:nth-child(5) { animation-delay: .15s; }
+.result-card:nth-child(6) { animation-delay: .19s; }
+.result-card:nth-child(7) { animation-delay: .23s; }
+.result-card:nth-child(8) { animation-delay: .27s; }
+.result-card:nth-child(9) { animation-delay: .31s; }
+@keyframes cardIn {
+  from { transform: translateY(6px) scale(.99); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .result-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card), 0 14px 34px rgba(0, 0, 0, .22);
+  }
+}
+.result-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; }
+.result-meta .book { color: var(--gold-bright); font-weight: 600; }
+.result-section { font-size: 12px; color: var(--gold); margin: 6px 0; word-break: break-all; }
+.btn-view {
+  margin-left: auto; padding: 4px 11px; border-radius: 999px; font-size: 11px; cursor: pointer;
+  background: transparent; color: var(--gold-bright);
+  border: 1px solid var(--line); font-weight: 600; flex-shrink: 0;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .13s var(--ease-out);
+}
+.btn-view:hover { background: var(--gold-soft); border-color: var(--line-strong); }
+.btn-view:active { transform: scale(.96); transition-duration: .08s; }
+.result-text { font-size: 14px; line-height: 1.75; color: var(--text); }
+.result-text mark { background: var(--mark-bg); color: inherit; border-radius: 3px; padding: 0 2px; }
+/* markdown 渲染元素：搜索结果正文也用全局 reset 归零，补回间距让序号/列表点不贴左边框 */
+.result-text ul, .result-text ol { padding-left: 1.5em; margin: 6px 0 10px; }
+.result-text li { margin: 2px 0; }
+.result-text h1, .result-text h2, .result-text h3, .result-text h4 { margin: 12px 0 6px; line-height: 1.4; }
+.result-text p { margin: 5px 0; }
+.result-text blockquote { margin: 6px 0; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--muted); }
+.result-text table { margin: 8px 0; }
+
+.empty-state { text-align: center; padding: 72px 20px; color: var(--muted); }
+.empty-state .big { font-size: 44px; margin-bottom: 14px; }
+.empty-state p { font-size: 14px; line-height: 1.9; }
+
+/* ── AI 总结（金色光束左边线，与结果区区分） ── */
+.ai-card {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(var(--blur-panel));
+  backdrop-filter: blur(var(--blur-panel));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+  position: relative; overflow: hidden;
+  animation: cardIn .3s var(--ease-out) backwards;
+}
+.ai-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--rainbow-v);
+}
+.ai-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ai-head .t { font-size: 14px; font-weight: 700; color: var(--gold-bright); white-space: nowrap; letter-spacing: .3px; }
+.ai-head .sub { font-size: 11px; color: var(--muted); margin-left: 8px; white-space: nowrap; }
+.btn-ai {
+  height: 34px; padding: 0 16px; white-space: nowrap;
+  background: var(--gold-soft); color: var(--gold-bright); border: 1px solid var(--line); border-radius: 9px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .13s var(--ease-out);
+}
+.btn-ai:hover { background: var(--gold-soft); border-color: var(--line-strong); filter: brightness(1.15); }
+.btn-ai:active { transform: scale(.97); transition-duration: .08s; }
+.btn-ai:disabled { opacity: .55; cursor: wait; }
+.qtype-select {
+  height: 34px; padding: 0 8px; white-space: nowrap;
+  background: var(--gold-soft); color: var(--gold-bright); border: 1px solid var(--line); border-radius: 9px;
+  font-size: 13px; font-weight: 600; cursor: pointer; outline: none;
+}
+.qtype-select:hover { border-color: var(--line-strong); }
+.ai-body { font-size: 14px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+/* markdown 渲染元素：全局 reset 归零了默认间距，这里补回，让列表点/标题离左侧彩虹线有呼吸感 */
+.ai-body ul, .ai-body ol { padding-left: 1.5em; margin: 6px 0 10px; }
+.ai-body li { margin: 2px 0; }
+.ai-body h1, .ai-body h2, .ai-body h3, .ai-body h4 { margin: 14px 0 6px; line-height: 1.4; }
+.ai-body p { margin: 5px 0; }
+.ai-body blockquote { margin: 6px 0; padding-left: 12px; border-left: 3px solid var(--line-strong); color: var(--muted); }
+.ai-body table { margin: 8px 0; }
+.ai-refs { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); font-size: 12px; color: var(--muted); }
+.ai-refs-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.ai-ref-item { padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--gold-softer); margin-bottom: 6px; line-height: 1.6; }
+.ai-ref-item b { color: var(--gold-bright); font-weight: 600; }
+.ai-ref-clickable { cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.ai-ref-clickable:hover { border-color: var(--line-strong); background: var(--gold-soft); }
+.ai-ref-sec { color: var(--muted); font-size: 12px; }
+.ai-ref-quote { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ai-uncovered {
+  padding: 12px 14px; border: 1px solid rgba(255, 205, 90, .3); border-radius: 10px;
+  background: rgba(255, 205, 90, .07); color: var(--gold-bright); font-size: 13px; line-height: 1.8;
+}
+.ai-answer {
+  padding: 10px 14px; margin-bottom: 10px; border-radius: 10px;
+  background: var(--code-bg); border-left: 3px solid #5abf5a;
+  color: var(--text); font-size: 14px; font-weight: 600;
+}
+.ai-stem { color: var(--text); font-size: 14px; line-height: 1.8; margin-bottom: 10px; }
+.ai-pickwrong { color: #e05a5a; font-size: 12px; }
+.ai-option {
+  border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px;
+  margin-bottom: 8px; background: var(--card-bg);
+}
+.ai-opt-right { border-left: 3px solid #5abf5a; }
+.ai-opt-wrong { border-left: 3px solid #e05a5a; }
+.ai-opt-warn { border-left: 3px solid #e0cf5a; }
+.ai-opt-head { display: flex; align-items: baseline; gap: 8px; }
+.ai-opt-letter {
+  flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+  background: var(--code-bg); color: var(--text);
+}
+.ai-opt-text { color: var(--text); font-size: 13px; line-height: 1.7; }
+.ai-opt-verdict { margin-left: auto; font-size: 12px; flex-shrink: 0; }
+.ai-opt-right .ai-opt-verdict { color: #5abf5a; }
+.ai-opt-wrong .ai-opt-verdict { color: #e05a5a; }
+.ai-opt-warn .ai-opt-verdict { color: #e0cf5a; }
+.ai-opt-explain { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 6px; }
+.ai-opt-refs { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-opt-ref { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--code-bg); }
+.ai-opt-ref.ai-ref-clickable { cursor: pointer; }
+.ai-opt-ref.ai-ref-clickable:hover { outline: 1px solid var(--line-strong); }
+.ai-inline-ref {
+  display: inline-block; margin: 0 2px; padding: 0 6px; border-radius: 6px;
+  background: var(--code-bg); color: var(--muted); font-size: 11px; line-height: 1.7;
+  vertical-align: baseline; white-space: nowrap;
+}
+.ai-inline-ref.clickable { cursor: pointer; color: var(--gold-bright); }
+.ai-inline-ref.clickable:hover { outline: 1px solid var(--line-strong); }
+.ai-supplement {
+  margin-top: 12px; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: 10px;
+  font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .3px;
+}
+.ai-placeholder { font-size: 13px; color: var(--muted); }
+
+/* ── 弹窗（mask 淡入 + 面板缩放进场，ease-out） ── */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(4, 4, 3, .5); z-index: 200;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  display: none; align-items: center; justify-content: center;
+}
+:root[data-theme="light"] .modal-mask { background: rgba(60, 50, 32, .28); }
+.modal-mask.show { display: flex; animation: maskIn .2s ease-out; }
+@keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: 460px; background: var(--panel-solid); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 24px;
+  box-shadow: var(--shadow-float);
+  max-height: calc(100vh - 90px); overflow-y: auto;
+  animation: modalIn .22s var(--ease-out);
+}
+@keyframes modalIn {
+  from { transform: scale(.96) translateY(6px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal h3 { font-size: 16px; margin-bottom: 14px; color: var(--text); letter-spacing: .3px; }
+.modal .field { margin-bottom: 12px; }
+.modal label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.key-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(157, 147, 125, .5); margin-left: 6px; vertical-align: 1px;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.key-dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(127, 189, 148, .14); }
+.modal input[type=password], .modal input[type=text], .modal textarea, .modal select {
+  width: 100%; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 9px; font-size: 14px; outline: none;
+  font-family: inherit; transition: border-color .15s ease, box-shadow .18s ease, background .15s ease;
+  background: var(--input-bg); color: var(--text);
+}
+.modal input[type=password], .modal input[type=text] { height: 42px; }
+.modal select { height: 42px; padding: 0 10px; background: var(--panel); color: var(--text); }
+.modal textarea { height: 130px; padding: 10px 12px; resize: vertical; line-height: 1.6; background: var(--input-bg); color: var(--text); }
+.modal input:focus, .modal textarea:focus, .modal select:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+.modal .note { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+.modal .actions { display: flex; justify-content: flex-end; gap: 10px; }
+/* 三栏设置弹窗 */
+.settings-modal { width: 640px; max-width: 92vw; padding: 0; overflow: hidden; }
+.settings-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+.settings-head h3 { margin: 0; font-size: 15px; }
+.btn-ghost-x {
+  background: none; border: none; font-size: 14px; color: var(--muted); cursor: pointer;
+  padding: 4px 9px; border-radius: 7px;
+  transition: background .12s ease, color .12s ease, transform .13s var(--ease-out);
+}
+.btn-ghost-x:hover { background: var(--gold-soft); color: var(--gold-bright); }
+.btn-ghost-x:active { transform: scale(.94); transition-duration: .08s; }
+/* 新手教学向导 */
+.onboard-modal { width: 520px; max-width: 92vw; padding: 0; overflow: hidden; }
+.onboard-body { padding: 26px 30px 18px; max-height: 62vh; overflow-y: auto; }
+.onboard-step { text-align: left; }
+.onboard-icon {
+  font-size: 40px; margin-bottom: 12px;
+  filter: grayscale(1) brightness(1.3);
+}
+:root[data-theme="light"] .onboard-icon { filter: grayscale(1) brightness(.5); }
+.onboard-step h2 { font-size: 19px; margin-bottom: 10px; color: var(--text); letter-spacing: .2px; }
+.onboard-step p { font-size: 13.5px; line-height: 1.9; color: var(--muted); margin-bottom: 8px; }
+.onboard-step .tip { background: var(--gold-soft); border: 1px solid var(--line); border-radius: 9px; padding: 10px 14px; font-size: 12.5px; color: var(--gold-bright); line-height: 1.8; margin: 10px 0; }
+.onboard-step ul { margin: 6px 0 8px 2px; padding-left: 0; list-style: none; }
+.onboard-step li { font-size: 13px; line-height: 1.9; color: var(--text); padding-left: 22px; position: relative; margin: 4px 0; }
+.onboard-step li::before { content: '▸'; position: absolute; left: 4px; color: var(--gold); }
+.onboard-step code { background: var(--code-bg); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+.onboard-foot { display: flex; align-items: center; gap: 10px; padding: 14px 30px 20px; border-top: 1px solid var(--line); }
+.onboard-dots { flex: 1; display: flex; justify-content: center; gap: 6px; }
+.onboard-dots i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--line); display: inline-block;
+  transition: all .25s var(--ease-out);
+}
+.onboard-dots i.on { background: var(--gold); width: 20px; border-radius: 4px; }
+.settings-body { display: flex; min-height: 420px; max-height: 70vh; }
+.settings-nav { width: 148px; flex-shrink: 0; border-right: 1px solid var(--line); padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+.settings-nav-item {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 9px;
+  font-size: 13px; cursor: pointer; color: var(--muted); white-space: nowrap;
+  transition: background-color .12s ease, color .12s ease;
+}
+.settings-nav-item:hover { background: var(--gold-soft); }
+.settings-nav-item.active {
+  background: var(--gold-soft); color: var(--gold-bright); font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+.settings-panes { flex: 1; overflow-y: auto; padding: 16px 18px; }
+.settings-pane { display: none; }
+.settings-pane.active { display: block; animation: paneIn .2s var(--ease-out); }
+@keyframes paneIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+/* 帮助弹窗 */
+.help-modal { width: 620px; max-width: 92vw; padding: 0; overflow: hidden; }
+.help-body { padding: 16px 20px 20px; overflow-y: auto; max-height: 62vh; font-size: 13px; color: var(--text); line-height: 1.8; }
+.help-body h4 { margin: 16px 0 8px; font-size: 13.5px; color: var(--gold-bright); letter-spacing: .3px; }
+.help-body h4:first-child { margin-top: 4px; }
+.help-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.help-table th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line-strong); color: var(--muted); font-weight: 600; }
+.help-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.help-table tr:hover td { background: var(--gold-softer); }
+.help-tip { background: var(--gold-soft); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; font-size: 12px; color: var(--gold-bright); margin: 8px 0; line-height: 1.7; }
+.help-list { margin: 6px 0; padding-left: 18px; }
+.help-list li { margin: 5px 0; }
+.help-body code { background: var(--code-bg); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 11.5px; }
+
+/* ── 通用按钮 ── */
+.btn {
+  height: 38px; padding: 0 18px; border-radius: 9px; font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; border: none;
+  transition: transform .13s var(--ease-out), box-shadow .18s ease, filter .18s ease, background .15s ease, color .15s ease, opacity .15s ease;
+}
+.btn:active { transform: scale(.97); transition-duration: .08s; }
+.btn-primary { background: var(--grad-gold); color: var(--on-gold); box-shadow: var(--shadow-gold); }
+.btn-primary:hover { background: var(--grad-gold-hover); }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--gold-soft); color: var(--text); }
+.btn-danger { background: transparent; color: var(--err); }
+.btn-danger:hover { background: var(--err-bg); }
+.btn-danger-solid { background: #a03a2e; color: #fff; }
+.btn-danger-solid:hover { background: #b34334; }
+
+/* ── 迷你输入弹窗 ── */
+.modal.mini-modal {
+  width: 320px; padding: 26px 24px 20px; border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  animation: modalIn .2s var(--ease-out);
+}
+.modal.mini-modal h3 {
+  font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 14px; letter-spacing: .5px;
+}
+.modal.mini-modal input[type=text] {
+  width: 100%; height: 42px; padding: 0 14px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 11px; font-size: 14px; outline: none;
+  background: var(--input-bg); color: var(--text);
+  transition: border-color .15s ease, box-shadow .18s ease, background .15s ease;
+}
+.modal.mini-modal input[type=text]:focus {
+  border-color: var(--line-strong); background: var(--panel-solid);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+.modal.mini-modal .actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; }
+.modal.mini-modal .btn { height: 36px; border-radius: 9px; font-size: 13px; padding: 0 16px; }
+
+/* ── 拖拽 ── */
+.book-item { cursor: grab; }
+.book-item:active { cursor: grabbing; }
+.book-item.dragging { opacity: .35; }
+.drag-clone {
+  position: fixed; z-index: 500; pointer-events: none;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel-2);
+  -webkit-backdrop-filter: blur(var(--blur-float));
+  backdrop-filter: blur(var(--blur-float));
+  border: 1px solid var(--line-strong); border-radius: 11px;
+  padding: 9px 14px; font-size: 13px; white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  transform: scale(1.04); transform-origin: top left;
+}
+.folder-item.drag-over {
+  background: var(--gold-soft);
+  outline: 2px dashed var(--line-strong); outline-offset: -2px;
+}
+
+.sidebar-footer { padding: 10px 20px 14px; border-top: 1px solid var(--line); }
+.btn-settings {
+  display: flex; align-items: center; gap: 6px; width: 100%; height: 34px;
+  background: transparent; border: none; cursor: pointer;
+  font-size: 12px; color: var(--muted); border-radius: 8px; padding: 0 8px;
+  transition: background .12s ease, color .12s ease;
+}
+.btn-settings:hover { background: var(--gold-soft); color: var(--gold-bright); }
+.btn-settings .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(157, 147, 125, .4); transition: background .2s ease, box-shadow .2s ease; }
+.btn-settings .dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(127, 189, 148, .12); }
+.btn-settings .dot.off { background: rgba(157, 147, 125, .4); }
+
+/* ── 学习教练 ── */
+.btn-coach {
+  display: flex; align-items: center; gap: 7px; width: 100%; height: 38px;
+  padding: 0 9px; margin-bottom: 7px; border: 1px solid var(--line);
+  border-radius: 9px; background: var(--gold-soft); color: var(--text);
+  cursor: pointer; font-size: 12px; font-weight: 650;
+  transition: background-color .12s ease, border-color .12s ease, transform .12s ease-out;
+}
+.btn-coach:hover { background: var(--gold-softer); border-color: var(--line-strong); }
+.btn-coach:active { transform: scale(.97); }
+.btn-coach::before {
+  content: ''; width: 4px; height: 20px; border-radius: 999px;
+  background: var(--rainbow-v); flex-shrink: 0;
+}
+.coach-modal { width: min(900px, 94vw); max-width: 94vw; padding: 0; overflow: hidden; }
+.coach-body { max-height: 76vh; overflow-y: auto; padding: 16px 18px 20px; }
+.coach-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; }
+.coach-card {
+  border: 1px solid var(--line); border-radius: 12px; padding: 13px;
+  background: var(--gold-softer); min-width: 0;
+}
+.coach-card-wide { grid-column: 1 / -1; }
+.coach-card h4 { font-size: 12px; letter-spacing: .7px; color: var(--muted); margin: 0 0 10px; }
+.coach-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+.coach-stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--panel); }
+.coach-stat b { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+.coach-stat span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.coach-list { display: flex; flex-direction: column; gap: 7px; }
+.coach-row { display: flex; gap: 9px; align-items: flex-start; padding: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.coach-row-main { flex: 1; min-width: 0; }
+.coach-row-title { font-size: 12.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coach-row-meta { font-size: 10.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.coach-role { min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--gold-soft); font-size: 11px; }
+.coach-status { display: inline-block; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 10px; color: var(--muted); }
+.coach-status.needs_review { color: var(--err); border-color: rgba(222,138,126,.28); }
+.coach-status.strong { color: var(--ok); border-color: rgba(127,189,148,.25); }
+.coach-action {
+  border: 1px solid var(--line); border-radius: 8px; background: var(--gold-soft);
+  color: var(--text); min-height: 30px; padding: 0 10px; cursor: pointer; font-size: 11px;
+  transition: transform .12s ease-out, border-color .12s ease;
+}
+.coach-action:hover { border-color: var(--line-strong); }
+.coach-action:active { transform: scale(.97); }
+.coach-action.primary { background: var(--grad-gold); color: var(--on-gold); border-color: transparent; font-weight: 700; }
+.coach-empty { color: var(--muted); font-size: 12px; line-height: 1.6; padding: 8px 2px; }
+.coach-question { font-size: 14px; line-height: 1.65; font-weight: 650; margin-bottom: 10px; }
+.coach-options { display: grid; gap: 7px; }
+.coach-option { display: flex; gap: 8px; align-items: flex-start; padding: 9px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; font-size: 12px; line-height: 1.5; }
+.coach-option:has(input:checked) { border-color: var(--line-strong); background: var(--gold-soft); }
+.coach-hint { margin-top: 10px; padding: 9px 10px; border-left: 3px solid var(--gold); background: var(--gold-soft); border-radius: 0 8px 8px 0; font-size: 12px; line-height: 1.55; }
+.coach-result { margin-top: 11px; font-size: 12px; line-height: 1.65; }
+.coach-ref { cursor: pointer; padding: 5px 8px; margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.coach-ref:hover { color: var(--text); border-color: var(--line-strong); }
+@media (max-width: 760px) {
+  .coach-grid { grid-template-columns: 1fr; }
+  .coach-card-wide { grid-column: auto; }
+  .coach-summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── 拆书进度条（顶部滑入） ── */
+.upload-progress {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+  display: none; align-items: center; gap: 12px;
+  background: var(--panel-2);
+  -webkit-backdrop-filter: blur(var(--blur-float));
+  backdrop-filter: blur(var(--blur-float));
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .2);
+}
+.upload-progress.show { display: flex; animation: barIn .26s var(--ease-out); }
+@keyframes barIn { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+.upload-progress .label { white-space: nowrap; }
+.upload-progress .bar { flex: 1; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.upload-progress .fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: var(--grad-gold);
+  transition: width .15s ease;
+}
+.upload-progress .pct { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── 拖放遮罩（淡入 + 金框） ── */
+.drop-mask {
+  position: fixed; inset: 0; z-index: 400; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(5, 5, 3, .5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+:root[data-theme="light"] .drop-mask { background: rgba(70, 58, 38, .3); }
+.drop-mask.show { display: flex; animation: maskIn .18s ease-out; }
+.drop-box {
+  padding: 46px 70px; border-radius: 20px;
+  background: var(--panel-2);
+  -webkit-backdrop-filter: blur(var(--blur-float));
+  backdrop-filter: blur(var(--blur-float));
+  border: 2px dashed var(--line-strong);
+  font-size: 17px; font-weight: 700;
+  color: var(--gold-bright); text-align: center; box-shadow: var(--shadow-float);
+  animation: dropIn .24s var(--ease-spring);
+}
+@keyframes dropIn {
+  from { transform: scale(.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.drop-box small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 10px; }
+
+/* ── toast（淡入 + 更快淡出，纯 CSS，JS 只切换类） ── */
+.toast {
+  position: fixed; top: 20px; left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 22px; border-radius: 11px; font-size: 14px; font-weight: 500;
+  box-shadow: var(--shadow-float); z-index: 100; white-space: nowrap;
+  background: var(--panel-2);
+  -webkit-backdrop-filter: blur(var(--blur-float));
+  backdrop-filter: blur(var(--blur-float));
+  border: 1px solid var(--line);
+  visibility: hidden; opacity: 0;
+  transition: opacity .22s ease-out, transform .22s var(--ease-out), visibility 0s .22s;
+}
+.toast.show {
+  visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0);
+  transition: opacity .22s ease-out, transform .22s var(--ease-out), visibility 0s;
+  animation: toastIn .24s var(--ease-out);
+}
+@keyframes toastIn {
+  from { transform: translateX(-50%) translateY(-10px); opacity: 0; }
+  to { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+.toast.ok { border-color: rgba(127, 189, 148, .25); color: var(--ok); background: var(--ok-bg); }
+.toast.err { border-color: rgba(222, 138, 126, .28); color: var(--err); background: var(--err-bg); }
+
+/* ── 手机 / 小屏适配（Web 版） ── */
+@media (max-width: 820px) {
+  body { overflow: hidden; }
+  .sidebar { width: 188px; min-width: 188px; }
+  .topbar { padding: 12px 14px; }
+  .modal { width: 94vw; max-width: 94vw; padding: 18px; }
+  .settings-modal, .onboard-modal, .help-modal { width: 96vw; max-width: 96vw; }
+  .search-box input { font-size: 15px; }
+  .btn-ai { height: 40px; }
+  .brand { padding: 14px 14px 10px; }
+  .sidebar .book-item { padding: 8px 10px; font-size: 13px; }
+  .result-card { padding: 12px; }
+  .ctx-menu { min-width: 150px; }
+}
+@media (max-width: 560px) {
+  .sidebar { width: 148px; min-width: 148px; }
+  .topbar .title { font-size: 15px; }
+  .empty-state { padding: 24px 14px; }
+  .toast { max-width: 86vw; white-space: normal; }
+}
+
+/* ── 无障碍：降低动效（弱化为淡入淡出，不是零反馈） ── */
+@media (prefers-reduced-motion: reduce) {
+  .ctx-menu, .engine-menu, .modal, .upload-progress.show, .drop-box {
+    animation: maskIn .15s ease-out;
+  }
+  .result-card, .result-card:nth-child(n), .ai-card { animation: maskIn .2s ease-out; }
+  .toast.show { animation: maskIn .2s ease-out; }
+  .folder-item .arrow, .onboard-dots i { transition: none; }
+  .status-dot { animation: none; }
+  .settings-pane.active { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar, .topbar, .search-box, .result-card, .ai-card, .modal, .ctx-menu, .engine-menu, .toast, .upload-progress, .drop-box {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+
+/* ── 线上版专属：隐藏无意义的“本地 API Token”设置（桌面 App 保留） ── */
+body.web-online .settings-nav-item[data-pane="paneLocal"] { display: none !important; }
+body.web-online .settings-pane#paneLocal { display: none !important; }
+
+/* ── 线上版专属：隐藏本机能力（只有 Vercel bridge 会加 web-online 类；
+   桌面 App 即使有 web-mode 也不受影响） ── */
+body.web-online .btn-upload,
+body.web-online .engine-picker,
+body.web-online .btn-settings,
+body.web-online #helpBtn,
+body.web-online .btn-view { display: none !important; }
+body.web-online .sidebar-footer { padding-bottom: 18px; }
+
+/* ── 手机抽屉布局（≤560px：侧栏收起，汉堡展开） ── */
+.hamburger {
+  display: none; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--panel);
+  color: var(--gold-bright); cursor: pointer; font-size: 16px; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar-left .title { overflow: hidden; text-overflow: ellipsis; }
+.sidebar-mask {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(4, 4, 3, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  display: none;
+}
+.sidebar-mask.show { display: block; animation: maskIn .2s ease-out; }
+@media (max-width: 560px) {
+  .hamburger { display: flex; }
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; z-index: 50;
+    width: 232px; min-width: 232px;
+    transform: translateX(-105%);
+    transition: transform .26s var(--ease-out);
+    box-shadow: 18px 0 44px rgba(0, 0, 0, .45);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .search-zone { padding: 14px 14px 4px; }
+  .results { padding: 8px 14px 20px; }
+  .hint { padding: 8px 16px 0; }
+  .topbar { padding: 12px 14px; }
+  .search-box { height: 50px; padding-left: 14px; }
+  .search-box input { font-size: 15px; }
+  .brand { padding: 16px 16px 12px; }
+  .empty-state { padding: 40px 14px; }
+
+</style>
+</head>
+<body>
+
+  <!-- 左侧 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <svg class="brand-mark" viewBox="0 0 1024 1024" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bg" cx="48%" cy="40%" r="76%">
+              <stop offset="0" stop-color="#141414"/><stop offset=".58" stop-color="#080808"/><stop offset="1" stop-color="#000000"/>
+            </radialGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#ffffff"/><stop offset=".42" stop-color="#e8e8e4"/><stop offset=".78" stop-color="#b0b0ac"/><stop offset="1" stop-color="#f2f2ee"/>
+            </linearGradient>
+            <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffffff"/><stop offset=".65" stop-color="#e8e8e4"/><stop offset="1" stop-color="#c8c8c4"/></linearGradient>
+            <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect x="42" y="42" width="940" height="940" rx="214" fill="url(#bg)"/>
+          <rect x="43" y="43" width="938" height="938" rx="213" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M92 453 L268 410 L436 410" stroke="#ffffff" stroke-width="12" opacity=".10" filter="url(#glow)"/>
+            <path d="M92 453 L268 410 L436 410" stroke="url(#beam)" stroke-width="6"/>
+            <path d="M190 690 L340 228 L502 690" stroke="url(#gold)" stroke-width="15"/>
+            <path d="M268 410 H436" stroke="url(#gold)" stroke-width="12"/>
+            <circle cx="436" cy="410" r="7" fill="#ffffff" stroke="none" filter="url(#glow)"/>
+            <!-- 色散出射光：彩虹七色（后现代棱镜） -->
+            <path d="M436 410 L696 292" stroke="#ff8a7a" stroke-width="5.4" opacity=".96"/>
+            <path d="M436 410 L696 340" stroke="#ffb35c" stroke-width="5.4" opacity=".92"/>
+            <path d="M436 410 L696 383" stroke="#ffe08a" stroke-width="5.4" opacity=".88"/>
+            <path d="M436 410 L696 429" stroke="#7fd8a4" stroke-width="5.4" opacity=".85"/>
+            <path d="M436 410 L696 478" stroke="#7cc0f8" stroke-width="5.4" opacity=".82"/>
+            <path d="M436 410 L696 530" stroke="#8f8af0" stroke-width="5.4" opacity=".78"/>
+            <path d="M436 410 L696 587" stroke="#c0a6ff" stroke-width="5.4" opacity=".74"/>
+            <g stroke="url(#gold)">
+              <path d="M654 228 H766 M654 690 H766" stroke-width="14"/>
+              <path d="M690 233 V685" stroke-width="10"/>
+              <path d="M690 233 l31 27 h-24 l24 35 h-23 l23 37 h-22 l17 48 C732 424 732 494 716 540 l-17 48 h22 l-23 37 h23 l-24 34 h24 l-31 26" stroke-width="8"/>
+            </g>
+            <path d="M722 292 H924" stroke="#ff8a7a" stroke-width="5.4" opacity=".96"/>
+            <path d="M722 340 H924" stroke="#ffb35c" stroke-width="5.4" opacity=".92"/>
+            <path d="M722 383 H924" stroke="#ffe08a" stroke-width="5.4" opacity=".88"/>
+            <path d="M722 429 H924" stroke="#7fd8a4" stroke-width="5.4" opacity=".85"/>
+            <path d="M722 478 H924" stroke="#7cc0f8" stroke-width="5.4" opacity=".82"/>
+            <path d="M722 530 H924" stroke="#8f8af0" stroke-width="5.4" opacity=".78"/>
+            <path d="M722 587 H924" stroke="#c0a6ff" stroke-width="5.4" opacity=".74"/>
+          </g>
+          <g fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".4">
+            <path d="M390 797 Q451 779 512 814 Q573 779 634 797" stroke-width="5"/>
+            <path d="M390 797 Q451 799 512 830 Q573 799 634 797" stroke-width="2.5" opacity=".55"/>
+            <path d="M512 814 V830" stroke-width="2.5"/>
+          </g>
+        </svg>
+        <div class="brand-text">
+          <h1>棱镜书库</h1>
+          <p>PRISM · 本地书库</p>
+        </div>
+      </div>
+      <div class="brand-status"><span class="status-dot"></span><span id="bridgeStatus">连接中…</span></div>
+    </div>
+    <div class="lib-title"><span data-i18n="myLibrary">我的书库</span><span class="lib-count" id="libCount">0 本</span></div>
+    <div class="book-list" id="bookList">
+      <div class="book-empty" data-i18n="emptyLib">还没有书<br>右键空白处新建文件夹或添加 PDF</div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn-coach" id="learningCoachBtn" onclick="openLearningCoach()">
+        <span data-i18n="coachTitle">学习教练</span>
+      </button>
+      <button class="btn-settings" onclick="openSettings()">
+        <span class="dot" id="keyDot"></span><span data-i18n="settingsBtn">设置 · AI 密钥</span>
+      </button>
+      <button class="btn-settings" id="helpBtn" style="margin-top:6px" onclick="openHelp()">
+        <span class="ico">❓</span><span data-i18n="helpBtn">使用指南 · 如何申请 API</span>
+      </button>
+      <div style="font-size:11px;color:var(--muted);padding:4px 8px 0" data-i18n="footerNote">电子版 PDF 自动拆分成可检索片段；扫描件可用云端 OCR 或 MinerU 处理。</div>
+    </div>
+  </aside>
+
+  <!-- 帮助弹窗（使用指南 + API 申请教程） -->
+  <div class="modal-mask" id="helpMask">
+    <div class="modal help-modal">
+      <div class="settings-head">
+        <h3 data-i18n="helpTitle">使用指南 · 申请 API</h3>
+        <button class="btn-ghost-x" onclick="closeHelp()">✕</button>
+      </div>
+      <div class="help-body" id="helpBody"></div>
+    </div>
+  </div>
+
+  <!-- 学习教练：画像 / 路径 / 练习闭环 -->
+  <div class="modal-mask" id="learningCoachMask">
+    <div class="modal coach-modal">
+      <div class="settings-head">
+        <h3 data-i18n="coachTitle">学习教练</h3>
+        <button class="btn-ghost-x" onclick="closeLearningCoach()">✕</button>
+      </div>
+      <div class="coach-body">
+        <div class="coach-summary" id="coachSummary"></div>
+        <div class="coach-grid">
+          <section class="coach-card">
+            <h4 data-i18n="coachPathTitle">建议学习路径</h4>
+            <div class="coach-list" id="coachPath"></div>
+          </section>
+          <section class="coach-card">
+            <h4 data-i18n="coachQuizTitle">针对性练习</h4>
+            <div id="coachQuiz"></div>
+          </section>
+          <section class="coach-card coach-card-wide">
+            <h4 data-i18n="coachProfileTitle">学情画像</h4>
+            <div class="coach-list" id="coachProfile"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主区 -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="书库菜单">☰</button>
+        <div class="title" data-i18n="searchTitle">搜你的书</div>
+      </div>
+      <div class="engine-picker">
+        <button class="engine-btn" onclick="toggleEngineMenu(event)">
+          <span data-i18n="parseEngineLabel">拆书引擎</span> <span class="caret">▾</span>
+        </button>
+        <div class="engine-menu" id="engineMenu" style="display:none"></div>
+      </div>
+      <select id="parseMode" style="display:none">
+        <option value="fast">fast</option>
+        <option value="mineru">mineru</option>
+        <option value="glm">glm</option>
+        <option value="qwen">qwen</option>
+        <option value="mistral">mistral</option>
+      </select>
+      <button class="btn-upload" id="btnUpload" onclick="upload()" data-i18n="addPdf">＋ 添加 PDF</button>
+    </div>
+    <div class="search-zone">
+      <div class="search-box">
+        <input id="q" data-i18n-ph="searchPlaceholder" placeholder="输入问题或关键词" onkeydown="if(event.key==='Enter')search()">
+        <button class="btn-search" onclick="search()" data-i18n="searchBtn">搜索</button>
+      </div>
+    </div>
+    <div class="hint" id="hint" data-i18n="scopeHint">搜索范围：全部书库 · 结果带页码和章节定位</div>
+    <div class="results" id="results">
+      <div class="empty-state">
+        <p data-i18n="emptyMain">上传一本电子版教材<br>就能在自己的电脑上搜书了</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 拆书进度条 -->
+  <div class="upload-progress" id="uploadProgress">
+    <span class="label" id="uploadLabel">⏳ 拆书中…</span>
+    <div class="bar"><div class="fill" id="uploadFill"></div></div>
+    <span class="pct" id="uploadPct">0%</span>
+  </div>
+
+  <!-- 拖放遮罩 -->
+  <div class="drop-mask" id="dropMask">
+    <div class="drop-box"><span class="ico">📄</span> 松开以添加 PDF<small>将拆书并加入书库根目录</small></div>
+  </div>
+
+  <!-- 新手教学向导（首次启动自动弹出） -->
+  <div class="modal-mask" id="onboardMask">
+    <div class="modal onboard-modal">
+      <div class="onboard-body">
+        <!-- 步骤内容由 JS 渲染 -->
+        <div id="onboardStep"></div>
+      </div>
+      <div class="onboard-foot">
+        <button class="btn btn-ghost" onclick="skipOnboard()" data-i18n="onboardSkip">跳过</button>
+        <span class="onboard-dots" id="onboardDots"></span>
+        <button class="btn btn-primary" id="onboardNext" onclick="onboardNext()" data-i18n="onboardNext">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置弹窗（三栏分类：AI / 拆书引擎 / 本地 API） -->
+  <div class="modal-mask" id="settingsMask">
+    <div class="modal settings-modal">
+      <div class="settings-head">
+        <h3 data-i18n="settingsTitle">设置</h3>
+        <button class="btn-ghost-x" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-nav">
+          <div class="settings-nav-item active" data-pane="paneGeneral" onclick="switchSettingsPane('paneGeneral')"><span class="ico">⚙️</span> <span data-i18n="setGeneralTitle">常规</span></div>
+          <div class="settings-nav-item" data-pane="paneAi" onclick="switchSettingsPane('paneAi')"><span class="ico">🤖</span> <span data-i18n="setAiTitle">AI 回答</span></div>
+          <div class="settings-nav-item" data-pane="paneParse" onclick="switchSettingsPane('paneParse')"><span class="ico">📚</span> <span data-i18n="setParseTitle">拆书引擎</span></div>
+          <div class="settings-nav-item" data-pane="paneLocal" onclick="switchSettingsPane('paneLocal')"><span class="ico">🔌</span> <span data-i18n="setLocalTitle">本地 API</span></div>
+        </div>
+        <div class="settings-panes">
+          <!-- 栏 0：常规 -->
+          <div class="settings-pane active" id="paneGeneral">
+            <div class="note">
+              <div data-i18n="generalNote">应用语言与外观设置，立即生效。</div>
+            </div>
+            <div class="field">
+              <label data-i18n="languageLabel">语言 / Language</label>
+              <select id="langSelect" onchange="setLang(this.value)">
+                <option value="zh">中文</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="themeLabel">外观主题</label>
+              <select id="themeSelect" onchange="setTheme(this.value)">
+                <option value="light">☀️ 浅色（纸白）</option>
+                <option value="dark">🌙 深色（棱镜）</option>
+              </select>
+            </div>
+          </div>
+          <!-- 栏 1：AI 回答 -->
+          <div class="settings-pane" id="paneAi">
+            <div class="note">
+              <div data-i18n="settingsNote">AI 总结支持多种大模型服务。密钥只存在本机，不经过任何服务器。<br>本地 Ollama 无需 API Key。</div>
+            </div>
+            <div class="field">
+              <label data-i18n="providerLabel">AI 供应商</label>
+              <select id="providerSelect" onchange="onProviderChange()"></select>
+            </div>
+            <div class="field">
+              <label data-i18n="baseUrlLabel">接口地址（Base URL）</label>
+              <input type="text" id="baseUrlInput" placeholder="https://.../v1">
+            </div>
+            <div class="field">
+              <label data-i18n="modelLabel">模型名</label>
+              <input type="text" id="modelInput" placeholder="model-name">
+            </div>
+            <div class="field">
+              <label data-i18n="apiKeyLabel">API Key（选 Ollama 可不填）<span id="keyStatusDot" class="key-dot"></span></label>
+              <input type="password" id="apiKeyInput" placeholder="sk-...">
+            </div>
+            <div class="field">
+              <label data-i18n="promptLabel">AI 回答模板（system prompt）· 留空使用默认</label>
+              <textarea id="promptInput" data-i18n-ph="promptPlaceholder" placeholder="例如：你是一个严格依据教材回答的医学助手，回答必须带来源标注，控制在 200 字内……"></textarea>
+            </div>
+            <div class="actions">
+              <button class="btn btn-danger" id="btnClearKey" onclick="clearKey()" data-i18n="clear">清除</button>
+              <span style="flex:1"></span>
+              <button class="btn btn-primary" onclick="saveSettings()" data-i18n="save">保存</button>
+            </div>
+          </div>
+          <!-- 栏 2：拆书引擎 -->
+          <div class="settings-pane" id="paneParse">
+            <div class="note">
+              <div data-i18n="parseNote">选择拆书引擎：本地引擎免费（扫描件需装 MinerU）；云端引擎用你自己的 API Key，自动带页码。</div>
+            </div>
+            <div class="field">
+              <label data-i18n="parseDefaultLabel">默认拆书引擎</label>
+              <select id="parseEngineSelect" onchange="saveParseEngine(this.value)"></select>
+            </div>
+            <div class="field">
+              <label data-i18n="parseCloudLabel">云端 OCR 供应商（BYOK）<span id="parseKeyDot" class="key-dot"></span></label>
+              <select id="parseVendorSelect" onchange="updateParseKeyDot()"></select>
+              <div style="display:flex;gap:8px;margin-top:6px">
+                <input type="password" id="parseKeyInput" placeholder="sk-..." style="flex:1">
+                <button class="btn btn-ghost" style="height:42px;flex-shrink:0" onclick="saveParseKey()" data-i18n="save">保存</button>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7" data-i18n="engineCloudHint">云端 OCR：每页图片调用视觉模型，自动带页码。GLM-4V-Flash 有免费额度；扫描件无需本地引擎。</div>
+            </div>
+            <div class="field">
+              <label data-i18n="engineLabel">本地 MinerU 引擎</label>
+              <div id="engineStatus" style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:8px">…</div>
+              <div id="engineUninstall" style="display:none;margin-bottom:8px">
+                <button class="btn btn-ghost" style="width:100%;padding:8px 0;font-size:12px;color:#e05a5a;border-color:rgba(224,90,90,.4)" onclick="openUninstallMineru()">🗑️ 卸载 MinerU 引擎（释放约 5GB，含下载缓存）</button>
+                <button class="btn btn-ghost" style="width:100%;padding:8px 0;font-size:12px;margin-top:6px" onclick="checkMineruModelUpdate()">🔄 检查模型更新（发现新版本会先询问）</button>
+              </div>
+              <div style="margin-bottom:8px">
+                <button class="btn btn-ghost" style="width:100%;padding:8px 0;font-size:12px" onclick="runSelfcheck()">🔧 引擎自检（验证各引擎输出格式对齐）</button>
+              </div>
+              <div id="engineInstall" style="display:none">
+                <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px">安装 MinerU 引擎</div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.7">
+                  一键后台安装（需 <b>约 5.5GB 磁盘</b> 与稳定网络，预计 10~25 分钟；装完引擎本体约 3.9GB）：<br>
+                  ① 准备 Python 3.12（缺失时自动用 Homebrew 装）　② 创建独立 Python 环境<br>
+                  ③ 安装 MinerU 及依赖（2~4GB，走阿里云镜像）　④ 下载解析模型（国内 ModelScope 源）<br>
+                  安装期间可正常使用 App；关掉 App 安装也会继续，下次打开还能看进度。
+                </div>
+                <div id="engineInstallIdle">
+                  <button class="btn btn-primary" style="width:100%;padding:9px 0;font-size:13px" onclick="startMineruInstall()">🚀 开始安装</button>
+                  <details style="margin-top:8px">
+                    <summary style="font-size:11px;color:var(--muted);cursor:pointer">手动安装命令（备用）</summary>
+                    <pre id="engineCmds" style="background:var(--code-bg);border-radius:8px;padding:10px;font-size:11px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--text)"></pre>
+                    <button class="btn btn-primary" style="margin-top:8px" onclick="copyEngineCmd()" data-i18n="engineCopy">复制命令</button>
+                  </details>
+                </div>
+                <div id="engineInstallProgress" style="display:none">
+                  <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+                    <span id="engineInstallPhase" style="color:var(--text)">准备中…</span>
+                    <span id="engineInstallPct" style="color:var(--muted)">0%</span>
+                  </div>
+                  <div style="background:var(--code-bg);border-radius:6px;height:8px;overflow:hidden;margin-bottom:8px">
+                    <div id="engineInstallFill" style="height:100%;width:0%;background:linear-gradient(90deg,#e05a5a,#e0a35a,#e0cf5a,#5abf5a,#5a9fe0,#7a5ae0);transition:width .5s"></div>
+                  </div>
+                  <pre id="engineInstallLog" style="background:var(--code-bg);border-radius:8px;padding:10px;font-size:10px;line-height:1.6;height:150px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--muted)">…</pre>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7" data-i18n="engineHint">高质量解析支持扫描件与复杂版面（表格/公式），首次安装约需 4GB 磁盘</div>
+            </div>
+          </div>
+          <!-- 栏 3：本地 API -->
+          <div class="settings-pane" id="paneLocal">
+            <div class="note">
+              <div data-i18n="localNote">把书库暴露成 HTTP API，供外部 AI Agent / 脚本查询（搜索、取页、取片段）。</div>
+            </div>
+            <div class="field">
+              <label data-i18n="apiPortLabel">本地 API 端口</label>
+              <div style="display:flex;gap:8px">
+                <input type="text" id="apiPortInput" placeholder="http://127.0.0.1:8765" style="flex:1">
+                <button class="btn btn-ghost" style="height:42px;flex-shrink:0" onclick="saveApiPort()" data-i18n="save">保存</button>
+              </div>
+              <div id="apiStatusHint" style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7"></div>
+            </div>
+            <div class="field">
+              <label data-i18n="apiTokenLabel">API Token（可选，留空关闭鉴权）</label>
+              <div style="display:flex;gap:8px">
+                <input type="password" id="apiTokenInput" placeholder="留空 = 不鉴权" data-i18n-ph="apiTokenPh" style="flex:1" autocomplete="off">
+                <button class="btn btn-ghost" style="height:42px;flex-shrink:0" onclick="copyApiToken()" data-i18n="copy">复制</button>
+                <button class="btn btn-ghost" style="height:42px;flex-shrink:0" onclick="saveApiToken()" data-i18n="save">保存</button>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:6px;line-height:1.7" data-i18n="apiTokenHint">开启后所有 /api 请求需带 Authorization: Bearer &lt;token&gt; 或 ?token=&lt;token&gt;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用输入弹窗（新建文件夹 / 重命名） -->
+  <div class="modal-mask" id="inputMask">
+    <div class="modal mini-modal">
+      <h3 id="inputTitle">新建文件夹</h3>
+      <input type="text" id="inputValue" data-i18n-ph="inputPlaceholder" placeholder="输入名称" onkeydown="if(event.key==='Enter')confirmInput()">
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeInput()" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" onclick="confirmInput()" data-i18n="ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认弹窗 -->
+  <div class="modal-mask" id="confirmMask">
+    <div class="modal mini-modal">
+      <h3 data-i18n="confirmDeleteTitle">删除书本</h3>
+      <div id="confirmText" style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeConfirm()" data-i18n="cancel">取消</button>
+        <button class="btn btn-danger-solid" onclick="doDeleteBook()">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页码校准弹窗 -->
+  <div class="modal-mask" id="calibMask">
+    <div class="modal">
+      <h3 data-i18n="calibTitle">页码校准</h3>
+      <div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:10px" data-i18n="calibHint">
+        对照纸质书输入「PDF 第几页 = 教材第几页」。最多两点、双点互验：两点偏移一致按固定偏移换算全书；不一致则线性插值。
+      </div>
+      <div id="calibPoints" style="font-size:13px;line-height:2;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+        <input type="number" id="calibPdf" min="1" placeholder="PDF 第几页" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter')addCalibPoint()">
+        <span style="color:var(--muted)">=</span>
+        <input type="number" id="calibBook" min="1" placeholder="教材第几页" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter')addCalibPoint()">
+        <button class="btn btn-primary" onclick="addCalibPoint()" data-i18n="calibAddBtn">添加</button>
+      </div>
+      <div id="calibPreview" style="font-size:13px;color:var(--muted);margin-bottom:12px"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="calibClearBtn" onclick="clearCalib()" style="display:none" data-i18n="calibClearBtn">清除校准</button>
+        <span style="flex:1"></span>
+        <button class="btn btn-primary" onclick="closeCalib()" data-i18n="ok">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模型更新确认弹窗 -->
+  <div class="modal-mask" id="modelUpdateMask">
+    <div class="modal mini-modal">
+      <h3>发现模型新版本</h3>
+      <div id="modelUpdateText" style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px"></div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeModelUpdate()">取消</button>
+        <button class="btn btn-primary" id="btnModelUpdateYes" onclick="confirmModelUpdate()">立即更新（约 2.5GB）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引擎自检结果弹窗 -->
+  <div class="modal-mask" id="selfcheckMask">
+    <div class="modal">
+      <h3>引擎自检结果</h3>
+      <div id="selfcheckBody" style="font-size:12px;line-height:1.9;max-height:320px;overflow:auto;margin-bottom:10px"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="closeSelfcheck()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卸载 MinerU 确认弹窗 -->
+  <div class="modal-mask" id="uninstallMineruMask">
+    <div class="modal mini-modal">
+      <h3>卸载 MinerU 引擎</h3>
+      <div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:4px">
+        将删除：引擎本体（约 1.4GB）＋ 解析模型（约 2.5GB）＋ pip 下载缓存（约 0.9GB）<br>
+        ＋ Homebrew 下载缓存（过期部分），共释放约 5GB。书库数据不受影响。<br>
+        卸载后扫描版教材只能使用云端 OCR 引擎。确定卸载吗？
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px;cursor:pointer">
+        <input type="checkbox" id="uninstallPurgePython" style="width:14px;height:14px">
+        同时卸载 Homebrew 安装的 Python 3.12（通用软件，可能被其他程序使用）
+      </label>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeUninstallMineru()">取消</button>
+        <button class="btn btn-danger-solid" id="btnUninstallMineru" onclick="doUninstallMineru()">删除引擎</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 扫描件引导弹窗 -->
+  <div class="modal-mask" id="scanMask">
+    <div class="modal mini-modal">
+      <h3 data-i18n="scanTitle">检测到扫描件</h3>
+      <div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:10px" data-i18n="scanText">该 PDF 没有文本层（扫描件），快速模式无法解析。要用「🧠 高质量引擎（MinerU）」解析吗？（需先在设置中安装引擎）</div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeScanConfirm()" data-i18n="scanCancel">先不了</button>
+        <button class="btn btn-primary" onclick="doScanConfirm()" data-i18n="scanUseHigh">用高质量引擎</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右键菜单 -->
+  <div class="ctx-menu" id="ctxMenu" style="display:none"></div>
+
+  <!-- 手机侧栏遮罩 -->
+  <div class="sidebar-mask" id="sidebarMask" onclick="toggleSidebar(false)"></div>
+
+<script src="renderer.js"></script>
+<script>
+  // Web 版：非 file:// 时加载 HTTP 桥接层（桌面 pywebview 不加载）
+  if (location.protocol !== 'file:') {
+    document.write('<script src="/web_bridge.js"><\/script>');
+  }
+</script>
+<script>
+  // pywebview 的 api 在页面加载完成后才注入（pywebviewready 事件）
+  // 所以不能顶部读取，必须：动态获取 + 监听 ready 事件
+  function getApi() {
+    return (window.pywebview && window.pywebview.api) || null;
+  }
+
+  const bookList = document.getElementById('bookList');
+
+  // ── i18n ──────────────────────────────────────────────────
+  const I18N = {
+    zh: {
+      appTitle: '棱镜书库', subtitle: 'PRISM · 本地书库', connected: '本地服务已连接',
+      myLibrary: '我的书库', booksUnit: '本', pagesUnit: '页',
+      emptyLib: '还没有书<br>右键空白处新建文件夹或添加 PDF',
+      settingsBtn: '设置 · AI 密钥', helpBtn: '使用指南 · 如何申请 API', helpTitle: '使用指南 · 申请 API',
+      onboardSkip: '跳过', onboardNext: '下一步', onboardStart: '开始使用',
+      footerNote: '电子版自动拆书；扫描件可用云端 OCR 或 MinerU 处理。',
+      searchTitle: '搜你的书', addPdf: '＋ 添加 PDF',
+      searchPlaceholder: '输入问题或关键词',
+      searchSuggestionLoading: '正在从选中的书中生成搜索提示…',
+      searchSuggestion: '可以试试：{topic}',
+      searchBtn: '搜索',
+      scopeHint: '搜索范围：全部书库 · 结果带页码和章节定位',
+      scopeAll: '全部书库', scopeFolder: '文件夹：{name}', scopeBook: '《{name}》',
+      scopePrefix: '搜索范围：{scope}',
+      hitCount: '在「{q}」命中 {n} 条',
+      noHits: '没有命中<br>换个关键词试试',
+      searchFailed: '检索失败',
+      emptyMain: '上传一本电子版教材<br>就能在自己的电脑上搜书了',
+      aiTitle: 'AI 总结', aiBtn: '生成总结', aiGenerating: '生成中…',
+      aiReading: 'AI 正在阅读教材片段并整理回答…',
+      pagePrefix: '第 {p} 页',
+      pageBookPrefix: '教材 第 {b} 页 · PDF 第 {p} 页',
+      ctxCalibratePage: '页码校准',
+      calibTitle: '页码校准',
+      calibHint: '对照纸质书输入「PDF 第几页 = 教材第几页」。最多两点、双点互验：两点偏移一致按固定偏移换算全书；不一致则线性插值。',
+      calibAddBtn: '添加校准点', calibClearBtn: '清除校准',
+      calibEmpty: '还没有校准点。翻到正文第一页（教材第 1 页），看它在 PDF 里是第几页。',
+      calibPreviewLabel: '换算预览（全书首/中/尾）：',
+      ctxAddToFolder: '添加 PDF 到此文件夹', ctxRenameFolder: '重命名文件夹', ctxSearchFolder: '在该文件夹中搜索',
+      ctxRename: '重命名', ctxSearchBook: '只搜这本书', ctxViewBook: '查看 PDF', ctxViewMd: '查看 Markdown',
+      ctxDeleteBook: '删除书本', confirmDeleteTitle: '删除书本', confirmDeleteText: '《{name}》将从书库移除（含所有分块和 PDF 存档），不可恢复。确定删除？',
+      deleteBtn: '删除', bookDeleted: '✅ 已删除', deleteFailed: '❌ 删除失败', viewBtn: '查看原文',
+      parseEngineLabel: '拆书引擎',
+      engineLabel: '解析引擎（MinerU）', engineInstalled: '● 已安装', engineNotInstalled: '○ 未安装',
+      engineHint: '高质量解析支持扫描件与复杂版面（表格/公式），首次安装约需 4GB 磁盘',
+      engineInstallTitle: '安装 MinerU 引擎', engineInstallStep: '在终端执行以下命令（首次会下载模型 ~1GB）：',
+      engineCloudHint: '云端 OCR：每页图片调用视觉模型，自动带页码。GLM-4V-Flash 有免费额度；扫描件无需本地引擎。',
+      engineSaved: '✅ 引擎设置已保存', engineKeySaved: '✅ 云端 Key 已保存',
+      engineCopy: '复制命令', engineCopied: '✅ 命令已复制',
+      scanTitle: '检测到扫描件', scanText: '该 PDF 没有文本层（扫描件），快速模式无法解析。要用「🧠 高质量引擎（MinerU）」解析吗？（需先在设置中安装引擎）',
+      scanUseHigh: '用高质量引擎', scanCancel: '先不了',
+      ctxNewFolder: '新建文件夹', ctxAddRoot: '添加 PDF（根目录）',
+      inputTitleNew: '新建文件夹', inputTitleRenameFolder: '重命名文件夹', inputTitleRenameBook: '重命名书本',
+      inputPlaceholder: '输入名称', ok: '确定', cancel: '取消',
+      settingsTitle: '设置', settingsNote: 'AI 总结支持多种大模型服务。密钥只存在本机，不经过任何服务器。<br>本地 Ollama 无需 API Key。',
+      setAiTitle: 'AI 回答', setParseTitle: '拆书引擎', setLocalTitle: '本地 API', setGeneralTitle: '常规',
+      generalNote: '应用语言与外观设置，立即生效。', themeLabel: '外观主题', themeLight: '☀️ 浅色（纸白）', themeDark: '🌙 深色（棱镜）',
+      parseNote: '选择拆书引擎：本地引擎免费（扫描件需装 MinerU）；云端引擎用你自己的 API Key，自动带页码。',
+      parseDefaultLabel: '默认拆书引擎', parseCloudLabel: '云端 OCR 供应商（BYOK）',
+      localNote: '把书库暴露成 HTTP API，供外部 AI Agent / 脚本查询（搜索、取页、取片段）。',
+      providerLabel: 'AI 供应商', baseUrlLabel: '接口地址（Base URL）', modelLabel: '模型名',
+      apiKeyLabel: 'API Key（选 Ollama 可不填）', keySavedPlaceholder: '已保存（留空保持不变）',
+      promptLabel: 'AI 回答模板（system prompt）· 留空使用默认',
+      promptPlaceholder: '例如：你是一个严格依据教材回答的医学助手，回答必须带来源标注，控制在 200 字内……',
+      apiPortLabel: '本地 API 端口（供 AI Agent 接入）', apiPortCurrent: '当前地址：{url}',
+      apiPortSaved: '已保存 · 重启 App 后生效', apiPortSavedToast: '✅ 端口已设为 {p}，重启 App 生效',
+      apiTokenLabel: 'API Token（可选，留空关闭鉴权）', apiTokenPh: '留空 = 不鉴权', apiTokenSaved: '✅ Token 已更新', apiTokenCopied: '✅ Token 已复制', apiTokenEmpty: '请先设置 Token', apiTokenHint: '开启后所有 /api 请求需带 Authorization: Bearer *** 或 ?token=<token>',
+      copy: '复制',
+      languageLabel: '语言 / Language',
+      save: '保存', clear: '清除',
+      savedToast: '✅ 已保存', savedWithPrompt: '✅ 已保存（含 AI 模板）', savedProvider: '✅ 已保存 · {label}',
+      movedToFolder: '📦 已移入文件夹', movedToRoot: '📄 已移到根目录',
+      moveFailed: '❌ 移动失败', keyCleared: '已清除 AI 密钥',
+      needKey: '请填写 API Key（或选择 Ollama）', saveFailed: '❌ 保存失败',
+      nameEmpty: '名称不能为空', keyEmpty: '密钥不能为空', uploadBusy: '正在处理，请稍候…',
+      serviceNotReady: '本地服务未就绪，请稍候再试', processFailed: '❌ 处理失败：{msg}', unknownError: '未知错误',
+      opFailed: '操作失败', askFirst: '先输入问题或关键词',
+      keyConfigured: '已配置 AI 密钥', keyNotConfigured: '未配置 AI 密钥', apiNotStarted: 'API 服务未启动',
+      supplementLabel: '📌 AI 补充（非教材内容，仅供参考）',
+      coachTitle: '学习教练', coachEmpty: '尚未形成画像，先完成一次教材问答或练习。',
+      coachPathTitle: '建议学习路径', coachProfileTitle: '学情画像', coachQuizTitle: '针对性练习',
+      coachGenerateQuiz: '生成练习', coachSubmit: '提交答案', coachComplete: '标记完成',
+      coachLoading: '正在整理你的学习记录…', coachGenerating: '正在依据教材生成练习…',
+      coachChoose: '请先选择一个选项', coachCorrect: '回答正确', coachWrong: '继续思考',
+      coachNoPath: '暂无建议路径。完成一次教材问答后，这里会按章节结构推荐。',
+      coachNoQuiz: '从路径或画像中选择一个知识点生成练习。',
+      coachConcepts: '知识点', coachNeedsReview: '需复习', coachLearning: '学习中',
+      coachStrong: '较稳固', coachUnassessed: '未测评', coachAttention: '关注 {n} 次',
+      coachAttempts: '练习 {n} 次', coachMastery: '掌握度 {n}', coachConfidence: '置信度 {n}',
+      coachHint: '提示', coachAnswer: '正确答案：{answer}', coachOpenSource: '打开教材原文',
+      coachRoleOverview: '概', coachRoleReview: '复', coachRoleTarget: '学', coachRoleQuiz: '测', coachRoleNext: '后',
+      coachReasonParent: '先看父级概览', coachReasonPrevious: '回顾前一同级章节',
+      coachReasonTarget: '当前优先知识点', coachReasonPractice: '针对该知识点练习',
+      coachReasonNext: '完成后预览下一同级章节',
+      processFailedRaw: '处理失败', calibFailed: '校准失败', calibClearFailed: '清除失败',
+      calibModeConsistent: '✓ 两点偏移一致 · 全书固定偏移', calibModeInconsistent: '⚠ 两点偏移不一致 · 全书线性插值',
+      calibModeFixed: '· 固定偏移',
+      calibPointRow: 'PDF 第 {pdf} 页 = 教材 第 {book} 页', calibSampleRow: 'PDF {pdf} → 教材 {book}',
+      engineNotReady: '（未就绪）',
+      // 引擎/安装/自检（2026-08-21 补全）
+      engineFastLabel: '⚡ 快速（本地）', engineMineruLabel: '🧠 MinerU（本地）',
+      engineGlmLabel: '智谱 GLM-4V-Flash（云端）', engineQwenLabel: '通义 qwen3.5-ocr（云端）',
+      engineMistralLabel: 'Mistral OCR（云端）',
+      parseProgress: '⏳ 拆书中 · 引擎：{engine}',
+      mineruFirstRun: '🧠 MinerU 本地引擎：首次需加载模型（约1分钟），全书解析约10~30分钟，进度条会实时显示运行时间',
+      calibInputNeeded: '请输入 PDF 页号和教材页号',
+      copyFailed: '❌ 复制失败',
+      deleting: '删除中…', deleteEngineBtn: '删除引擎',
+      mineruUninstalled: 'MinerU 已卸载', uninstallFailed: '卸载失败',
+      updateStartFailed: '启动更新失败', modelUpdateStarted: '🔄 模型更新已开始（重新下载最新模型，约 2.5GB）',
+      updateNowBtn: '立即更新（约 2.5GB）', recordBaselineBtn: '记为最新基准',
+      recordFailed: '记录失败', checkFailed: '检查失败', modelUpToDate: '✅ 模型已是最新版本',
+      modelUpdatePrompt: '模型仓库有新提交：\n本机：{local}…\n最新：{remote}…\n是否下载最新模型？',
+      baselinePrompt: '本机未记录模型版本（无法对比）。\n如果模型是最近安装/更新的，可把当前版本记为基准；\n也可以直接重新下载最新模型（约 2.5GB）。',
+      selfcheckRunning: '⏳ 正在自检（本地引擎 + 已配 key 的云端引擎，可能需要 1~3 分钟）…',
+      selfcheckNoResult: '❌ 自检失败：无返回', selfcheckFailed: '❌ 自检失败：',
+      installFailed: '安装失败', preparing: '准备中…',
+      mineruInstallDone: '✅ MinerU 安装完成', installStartFailed: '启动安装失败',
+      installStarted: '🚀 安装已开始（后台进行，可继续使用 App）',
+    },
+    en: {
+      appTitle: 'Prism Library', subtitle: 'PRISM · Local Library', connected: 'Local service connected',
+      myLibrary: 'My Library', booksUnit: 'books', pagesUnit: 'pages',
+      emptyLib: 'No books yet<br>Right-click to create a folder or add a PDF',
+      settingsBtn: 'Settings · AI Keys', helpBtn: 'Guide · Get API keys', helpTitle: 'Guide · Get API keys',
+      onboardSkip: 'Skip', onboardNext: 'Next', onboardStart: 'Get started',
+      footerNote: 'Digital PDFs are split automatically; scanned files work via cloud OCR or MinerU.',
+      searchTitle: 'Search your books', addPdf: '＋ Add PDF',
+      searchPlaceholder: 'Ask a question or enter a keyword',
+      searchSuggestionLoading: 'Finding a suggestion in the selected book…',
+      searchSuggestion: 'Try searching: {topic}',
+      searchBtn: 'Search',
+      scopeHint: 'Scope: All books · Results show page & section',
+      scopeAll: 'All books', scopeFolder: 'Folder: {name}', scopeBook: '“{name}”',
+      scopePrefix: 'Scope: {scope}',
+      hitCount: '{n} hits for “{q}”',
+      noHits: 'No results<br>try another keyword',
+      searchFailed: 'Search failed',
+      emptyMain: 'Add a textbook<br>to search it on your Mac',
+      aiTitle: 'AI Summary', aiBtn: 'Summarize', aiGenerating: 'Generating…',
+      aiReading: 'AI is reading the textbook passages…',
+      pagePrefix: 'p.{p}',
+      pageBookPrefix: 'Textbook p.{b} · PDF p.{p}',
+      ctxCalibratePage: 'Page calibration',
+      calibTitle: 'Page Calibration',
+      calibHint: 'Enter "PDF page X = textbook page Y" against your paper book. Up to 2 points, cross-verified: constant offset applies to the whole book; inconsistent offset uses linear interpolation.',
+      calibAddBtn: 'Add point', calibClearBtn: 'Clear calibration',
+      calibEmpty: 'No points yet. Flip to the first body page (textbook p.1) and check its PDF page number.',
+      calibPreviewLabel: 'Preview (first/middle/last):',
+      ctxAddToFolder: 'Add PDF to this folder', ctxRenameFolder: 'Rename folder', ctxSearchFolder: 'Search in this folder',
+      ctxRename: 'Rename', ctxSearchBook: 'Search only this book', ctxViewBook: 'View PDF', ctxViewMd: 'View Markdown',
+      ctxDeleteBook: 'Delete book', confirmDeleteTitle: 'Delete book', confirmDeleteText: '“{name}” will be removed from the library (chunks and PDF archive included). This cannot be undone. Delete?',
+      deleteBtn: 'Delete', bookDeleted: '✅ Deleted', deleteFailed: '❌ Delete failed', viewBtn: 'View source',
+      parseEngineLabel: 'Parse engine',
+      engineLabel: 'Engine (MinerU)', engineInstalled: '● Installed', engineNotInstalled: '○ Not installed',
+      engineHint: 'High-quality parsing supports scanned & complex layouts (tables/formulas). ~4GB disk for first install',
+      engineInstallTitle: 'Install MinerU engine', engineInstallStep: 'Run in Terminal (downloads ~1GB models on first run):',
+      engineCloudHint: 'Cloud OCR: sends each page image to a vision model, page numbers included. GLM-4V-Flash has free quota; scanned PDFs need no local engine.',
+      engineSaved: '✅ Engine settings saved', engineKeySaved: '✅ Cloud key saved',
+      engineCopy: 'Copy', engineCopied: '✅ Copied',
+      scanTitle: 'Scanned PDF detected', scanText: 'This PDF has no text layer (scanned). Fast mode cannot parse it. Use the 🧠 high-quality engine (MinerU) instead? (Install it in Settings first)',
+      scanUseHigh: 'Use high-quality engine', scanCancel: 'Not now',
+      ctxNewFolder: 'New Folder', ctxAddRoot: 'Add PDF (root)',
+      inputTitleNew: 'New Folder', inputTitleRenameFolder: 'Rename Folder', inputTitleRenameBook: 'Rename Book',
+      inputPlaceholder: 'Enter a name', ok: 'OK', cancel: 'Cancel',
+      settingsTitle: 'Settings',
+      settingsNote: 'AI Q&A supports multiple LLM providers. Keys stay local, never touch a server.<br>Local Ollama needs no key.',
+      setAiTitle: 'AI Q&A', setParseTitle: 'Parse engine', setLocalTitle: 'Local API', setGeneralTitle: 'General',
+      generalNote: 'Language & appearance. Applies immediately.', themeLabel: 'Theme', themeLight: '☀️ Light (paper)', themeDark: '🌙 Dark (prism)',
+      parseNote: 'Choose a parse engine: local engines are free (scanned PDFs need MinerU); cloud engines use your own API key and include page numbers.',
+      parseDefaultLabel: 'Default parse engine', parseCloudLabel: 'Cloud OCR provider (BYOK)',
+      localNote: 'Expose your library as an HTTP API for external AI agents / scripts (search, pages, chunks).',
+      providerLabel: 'AI Provider', baseUrlLabel: 'Base URL', modelLabel: 'Model',
+      apiKeyLabel: 'API Key (optional for Ollama)', keySavedPlaceholder: 'Saved (leave empty to keep)',
+      promptLabel: 'AI Prompt Template (system prompt) · default if empty',
+      promptPlaceholder: 'e.g. You are a strict medical textbook assistant. Cite sources, keep under 200 words…',
+      apiPortLabel: 'Local API Port (for AI agents)', apiPortCurrent: 'Current: {url}',
+      apiPortSaved: 'Saved · restart the app to apply', apiPortSavedToast: '✅ Port set to {p} · restart to apply',
+      apiTokenLabel: 'API Token (optional, blank = no auth)', apiTokenPh: 'blank = no auth', apiTokenSaved: '✅ Token updated', apiTokenCopied: '✅ Token copied', apiTokenEmpty: 'Set a token first', apiTokenHint: 'When set, every /api request needs Authorization: Bearer *** or ?token=<token>',
+      copy: 'Copy',
+      languageLabel: '语言 / Language',
+      save: 'Save', clear: 'Clear',
+      savedToast: '✅ Saved', savedWithPrompt: '✅ Saved (with AI template)', savedProvider: '✅ Saved · {label}',
+      movedToFolder: '📦 Moved to folder', movedToRoot: '📄 Moved to root',
+      moveFailed: '❌ Move failed', keyCleared: 'AI key cleared',
+      needKey: 'Please enter an API key (or choose Ollama)', saveFailed: '❌ Save failed',
+      nameEmpty: 'Name cannot be empty', keyEmpty: 'Key cannot be empty', uploadBusy: 'Processing, please wait…',
+      serviceNotReady: 'Local service not ready, try again later', processFailed: '❌ Failed: {msg}', unknownError: 'Unknown error',
+      opFailed: 'Operation failed', askFirst: 'Enter a question or keyword first',
+      keyConfigured: 'AI key configured', keyNotConfigured: 'No AI key', apiNotStarted: 'API service not running',
+      supplementLabel: '📌 AI supplement (not from the textbook, for reference only)',
+      coachTitle: 'Study Coach', coachEmpty: 'No learning profile yet. Complete a textbook Q&A or practice first.',
+      coachPathTitle: 'Suggested learning path', coachProfileTitle: 'Learning profile', coachQuizTitle: 'Targeted practice',
+      coachGenerateQuiz: 'Generate practice', coachSubmit: 'Submit answer', coachComplete: 'Mark complete',
+      coachLoading: 'Organizing your learning history…', coachGenerating: 'Generating a textbook-grounded quiz…',
+      coachChoose: 'Choose an option first', coachCorrect: 'Correct', coachWrong: 'Keep thinking',
+      coachNoPath: 'No suggested path yet. Complete a textbook Q&A to get a structural recommendation.',
+      coachNoQuiz: 'Choose a concept from the path or profile to generate practice.',
+      coachConcepts: 'Concepts', coachNeedsReview: 'Needs review', coachLearning: 'Learning',
+      coachStrong: 'Strong evidence', coachUnassessed: 'Unassessed', coachAttention: 'Asked {n} times',
+      coachAttempts: 'Practiced {n} times', coachMastery: 'Mastery {n}', coachConfidence: 'Confidence {n}',
+      coachHint: 'Hint', coachAnswer: 'Correct answer: {answer}', coachOpenSource: 'Open textbook source',
+      coachRoleOverview: 'O', coachRoleReview: 'R', coachRoleTarget: 'L', coachRoleQuiz: 'Q', coachRoleNext: 'N',
+      coachReasonParent: 'Start with the parent overview', coachReasonPrevious: 'Review the previous sibling section',
+      coachReasonTarget: 'Current priority concept', coachReasonPractice: 'Practice this concept',
+      coachReasonNext: 'Preview the next sibling section afterward',
+      processFailedRaw: 'Processing failed', calibFailed: 'Calibration failed', calibClearFailed: 'Clear failed',
+      calibModeConsistent: '✓ Offsets consistent · fixed offset for the whole book', calibModeInconsistent: '⚠ Offsets inconsistent · linear interpolation',
+      calibModeFixed: '· Fixed offset',
+      calibPointRow: 'PDF p.{pdf} = Textbook p.{book}', calibSampleRow: 'PDF {pdf} → Textbook {book}',
+      engineNotReady: ' (not ready)',
+      // Engines / install / selfcheck (added 2026-08-21)
+      engineFastLabel: '⚡ Fast (local)', engineMineruLabel: '🧠 MinerU (local)',
+      engineGlmLabel: 'Zhipu GLM-4V-Flash (cloud)', engineQwenLabel: 'Qwen qwen3.5-ocr (cloud)',
+      engineMistralLabel: 'Mistral OCR (cloud)',
+      parseProgress: '⏳ Parsing · Engine: {engine}',
+      mineruFirstRun: '🧠 MinerU local engine: models load on first run (~1 min); a full book takes ~10–30 min. Progress shows live elapsed time',
+      calibInputNeeded: 'Enter both the PDF page and the textbook page',
+      copyFailed: '❌ Copy failed',
+      deleting: 'Deleting…', deleteEngineBtn: 'Delete engine',
+      mineruUninstalled: 'MinerU uninstalled', uninstallFailed: 'Uninstall failed',
+      updateStartFailed: 'Failed to start update', modelUpdateStarted: '🔄 Model update started (re-downloads the latest model, ~2.5GB)',
+      updateNowBtn: 'Update now (~2.5GB)', recordBaselineBtn: 'Record as latest baseline',
+      recordFailed: 'Failed to record', checkFailed: 'Check failed', modelUpToDate: '✅ Model is up to date',
+      modelUpdatePrompt: 'New commits in the model repo:\nLocal: {local}…\nLatest: {remote}…\nDownload the latest model?',
+      baselinePrompt: 'No model version recorded locally (cannot compare).\nIf the model was installed/updated recently, record the current version as baseline;\nor re-download the latest model (~2.5GB).',
+      selfcheckRunning: '⏳ Running self-check (local engine + cloud engines with keys, may take 1–3 min)…',
+      selfcheckNoResult: '❌ Self-check failed: no response', selfcheckFailed: '❌ Self-check failed: ',
+      installFailed: 'Install failed', preparing: 'Preparing…',
+      mineruInstallDone: '✅ MinerU installed', installStartFailed: 'Failed to start install',
+      installStarted: '🚀 Install started (runs in background, keep using the app)',
+    },
+  };
+  // 语言：唯一持久源是后端 config.json（ui_lang 键）。
+  // 不再依赖 localStorage（WKWebView 的 localStorage 跨启动保留性不稳定：
+  // 打包更新/路径变化会丢，且残留旧值会覆盖 config 的正确语言）。
+  // 会话内切换直接改全局变量 + 调后端 save_language 持久化。
+  let lang = 'zh';
+  initTheme(); // 主题尽早应用，避免闪白
+  function t(key, vars) {
+    let s = (I18N[lang] && I18N[lang][key]) || I18N.zh[key] || key;
+    if (vars) for (const k in vars) s = s.replaceAll('{' + k + '}', vars[k]);
+    return s;
+  }
+
+  // 后端 message 翻译（语言基础设施）：后端返回中文 message，英文模式下映射为英文。
+  // 精确匹配 → 正则模板（含动态数字）→ 前缀匹配 → 原样返回。
+  const BACKEND_MSG = {
+    '端口必须是数字': 'Port must be a number',
+    '端口范围 1024-65535': 'Port must be within 1024-65535',
+    '只支持 PDF 文件': 'Only PDF files are supported',
+    '仅支持 PDF 文件': 'Only PDF files are supported',
+    '文件超过 200MB 限制': 'File exceeds the 200MB limit',
+    '文件不存在': 'File not found',
+    '书本不存在': 'Book not found',
+    'PDF 存档不存在': 'PDF archive not found',
+    '无法读取 PDF 存档': 'Cannot read the PDF archive',
+    '需要 multipart/form-data': 'multipart/form-data required',
+    '缺少 PDF 文件': 'Missing PDF file',
+    'PDF 文件为空': 'PDF file is empty',
+    '查看器创建失败': 'Failed to create viewer',
+    '窗口未就绪': 'Window not ready',
+    '已取消': 'Cancelled',
+    '文件夹名不能为空': 'Folder name cannot be empty',
+    '文件夹名过长': 'Folder name is too long',
+    '文件夹不存在': 'Folder not found',
+    '书名不能为空': 'Book name cannot be empty',
+    '页码必须是数字': 'Page must be a number',
+    '教材页码需 ≥ 1': 'Textbook page must be ≥ 1',
+    'MinerU 未安装': 'MinerU is not installed',
+    'MinerU 已安装': 'MinerU is installed',
+    '安装/更新已在进行中': 'Install/update already in progress',
+    '未找到任何 Python 解释器': 'No Python interpreter found',
+    '安装脚本缺失': 'Install script missing',
+    '模型更新已开始': 'Model update started',
+    '安装已开始': 'Install started',
+    '已是最新版本': 'Already up to date',
+    '本机未记录模型版本，无法对比': 'No model version recorded locally, cannot compare',
+    '记录失败：无法连接 ModelScope': 'Recording failed: cannot reach ModelScope',
+    '无法连接 ModelScope 获取最新版本信息': 'Cannot reach ModelScope for the latest version',
+    '已记录当前模型版本为最新基准': 'Current model version recorded as the latest baseline',
+    '正在拆书，请稍后再卸载': 'A book is being parsed, uninstall later',
+    'MinerU 解析引擎未安装，请先在设置中安装（需约 4GB 磁盘）': 'MinerU engine is not installed. Install it in Settings first (~4GB disk)',
+    'MinerU 解析超时（30 分钟）': 'MinerU parsing timed out (30 min)',
+    'MinerU 未生成 Markdown 输出': 'MinerU produced no Markdown output',
+    '没有提取到有效文本内容。': 'No usable text content was extracted.',
+    '云端引擎需要 API Key，请在设置中填写（拆书引擎 → 云端 OCR）。': 'Cloud engines need an API key. Add it in Settings (Parse engine → Cloud OCR).',
+    '这是扫描件，需要「🧠 高质量引擎（MinerU）」解析。请先在设置中安装引擎（约 4GB 磁盘），或在「拆书引擎」中选择云端 OCR 引擎。': 'This is a scanned PDF and needs the 🧠 MinerU engine. Install it in Settings (~4GB disk), or pick a Cloud OCR engine.',
+    '这是扫描件，没有文本层。请选择「🧠 高质量引擎」或「云端 OCR 引擎」解析。': 'This is a scanned PDF with no text layer. Use the 🧠 high-quality engine or a Cloud OCR engine.',
+  };
+  const BACKEND_MSG_RE = [
+    [/^入库成功：(\d+) 页 PDF，拆出 (\d+) 个片段.*$/, (m) => `Imported: ${m[1]}-page PDF, split into ${m[2]} chunks`],
+    [/^MinerU 已卸载，释放约 ([\d.]+) GB$/, (m) => `MinerU uninstalled, freed ~${m[1]} GB`],
+    [/^模型仓库有新版本（本地 (.{0,12})… → 最新 (.{0,12})…）$/, (m) => `New model version available (local ${m[1]}… → latest ${m[2]}…)`],
+    [/^PDF 页码需在 1~(\d+) 之间$/, (m) => `PDF page must be within 1~${m[1]}`],
+  ];
+  const BACKEND_MSG_PREFIX = [
+    ['处理失败：', 'Processing failed: '],
+    ['文件选择失败：', 'File selection failed: '],
+    ['删除失败：', 'Delete failed: '],
+    ['启动更新失败：', 'Failed to start update: '],
+    ['启动安装失败：', 'Failed to start install: '],
+    ['未知引擎：', 'Unknown engine: '],
+  ];
+  function msg(s) {
+    if (!s || lang !== 'en') return s || '';
+    if (BACKEND_MSG[s]) return BACKEND_MSG[s];
+    for (const [re, fn] of BACKEND_MSG_RE) {
+      const m = s.match(re);
+      if (m) return fn(m);
+    }
+    for (const [k, v] of BACKEND_MSG_PREFIX) {
+      if (s.startsWith(k)) return v + s.slice(k.length);
+    }
+    return s;
+  }
+
+  function setLang(l) {
+    lang = (l === 'en') ? 'en' : 'zh';
+    // 持久化到 config.json（后端为唯一真相源）
+    const api0 = getApi();
+    if (api0 && api0.save_language) {
+      try { api0.save_language(lang); } catch (e) { /* ignore */ }
+    }
+    applyLang();
+  }
+  function applyLang() {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    // 翻译值可能含 <br>（如空状态提示），必须用 innerHTML 渲染而不是 textContent
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = lang;
+    const ts = document.getElementById('themeSelect');
+    if (ts) {
+      ts.options[0].text = t('themeLight');
+      ts.options[1].text = t('themeDark');
+    }
+    forceRefreshBooks();
+    updateScopeHint();
+    updateSearchPlaceholder();
+  }
+
+  let uploading = false;
+
+  // ── 手机侧栏抽屉 ──
+  function toggleSidebar(force) {
+    const sb = document.querySelector('.sidebar');
+    const mask = document.getElementById('sidebarMask');
+    if (!sb) return;
+    const open = force !== undefined ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    if (mask) mask.classList.toggle('show', open);
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || 'ok');
+    setTimeout(() => { t.className = 'toast'; }, 3200);
+  }
+
+  function useEngine() {
+    const el = document.getElementById('parseMode');
+    return (el && el.value) || 'fast';
+  }
+  // 引擎 id → 显示名
+  function engineLabel(id) {
+    const st = window._engineStatus;
+    if (st && st.engines) {
+      const e = st.engines.find(x => x.id === id);
+      if (e) return e.label;
+    }
+    const fallback = {
+      fast: t('engineFastLabel'), mineru: t('engineMineruLabel'),
+      glm: t('engineGlmLabel'), qwen: t('engineQwenLabel'),
+      mistral: t('engineMistralLabel'),
+    };
+    return fallback[id] || String(id);
+  }
+  // 拆书进度条上显示正在使用的引擎
+  function setUploadEngine(id) {
+    const el = document.getElementById('uploadLabel');
+    if (el) el.textContent = t('parseProgress', { engine: engineLabel(id) });
+    if (id === 'mineru') {
+      showToast(t('mineruFirstRun'));
+    }
+  }
+  function toggleEngineMenu(e) {
+    e.stopPropagation();
+    const m = document.getElementById('engineMenu');
+    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+  }
+  function pickEngine(v) {
+    document.getElementById('parseMode').value = String(v);
+    document.querySelectorAll('.engine-menu-item').forEach(it => {
+      it.classList.toggle('active', it.dataset.v === String(v));
+    });
+    document.getElementById('engineMenu').style.display = 'none';
+    // 记住上次选择：持久化到设置，下次启动自动恢复
+    const api = getApi();
+    if (api && api.save_parse_settings) {
+      try { api.save_parse_settings(String(v)); } catch (_) { /* ignore */ }
+    }
+  }
+  document.addEventListener('click', () => {
+    const m = document.getElementById('engineMenu');
+    if (m) m.style.display = 'none';
+  });
+  // 从后端引擎列表渲染菜单（本地就绪状态 / 云端 key 状态）
+  function renderEngineMenu(engines, current) {
+    const m = document.getElementById('engineMenu');
+    if (!m || !engines) return;
+    m.innerHTML = engines.map(e =>
+      `<div class="engine-menu-item${e.id === current ? ' active' : ''}" data-v="${e.id}" onclick="pickEngine('${e.id}')">
+        <span>${e.label}${e.ready ? '' : ' <span style="opacity:.55">⚠</span>'}</span><span class="check">✓</span>
+      </div>`).join('');
+  }
+  // 扫描件引导：快速模式被拒 → 一键切换高质量引擎重试
+  function showScanConfirm(path) {
+    window._scanPath = path;
+    document.getElementById('scanMask').classList.add('show');
+  }
+  function closeScanConfirm() {
+    document.getElementById('scanMask').classList.remove('show');
+    window._scanPath = null;
+  }
+  async function doScanConfirm() {
+    const path = window._scanPath;
+    closeScanConfirm();
+    if (!path) return;
+    // 选一个真正可用的高质量引擎：优先已配 key 的云端 OCR，否则本地 MinerU
+    try {
+      const api = getApi();
+      if (api && api.get_engine_status) {
+        const st = await api.get_engine_status();
+        const keys = st.cloud_keys || {};
+        let chosen = null;
+        for (const v of ['mistral', 'glm', 'qwen']) { if (keys[v]) { chosen = v; break; } }
+        pickEngine(chosen || 'mineru');
+      } else {
+        pickEngine('mineru');
+      }
+    } catch (_) {
+      pickEngine('mineru');
+    }
+    await uploadByPath(path);
+  }
+  async function upload() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    if (uploading) return;
+    uploading = true;
+    document.getElementById('btnUpload').disabled = true;
+    setUploadEngine(useEngine());
+    showUploadProgress(0);
+    try {
+      const folderId = uploadTargetFolderId; // 右键文件夹时指定，否则 null（根目录）
+      const r = await api.choose_and_upload(folderId, useEngine());
+      uploadTargetFolderId = null;
+      hideUploadProgress();
+      if (!r || !r.ok) {
+        if (r && r.reason === 'scan' && r.path && useEngine() === 'fast') showScanConfirm(r.path);
+        else if (r && r.reason !== 'cancel') showToast('❌ ' + (msg(r.message) || t('processFailedRaw')), 'err');
+        return;
+      }
+      showToast('✅ ' + msg(r.message));
+      refreshBooks();
+    } catch (e) {
+      hideUploadProgress();
+      showToast(t('processFailed', { msg: (e && e.message) ? e.message : t('unknownError') }), 'err');
+    } finally {
+      uploading = false;
+      document.getElementById('btnUpload').disabled = false;
+    }
+  }
+
+  // ── 拆书进度条 ────────────────────────────────────────────
+  function showUploadProgress(pct) {
+    const box = document.getElementById('uploadProgress');
+    const fill = document.getElementById('uploadFill');
+    const pctEl = document.getElementById('uploadPct');
+    if (box) box.classList.add('show');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+  }
+  function hideUploadProgress() {
+    const box = document.getElementById('uploadProgress');
+    if (box) box.classList.remove('show');
+  }
+  window.onUploadProgress = function (pct) {
+    showUploadProgress(pct);
+  };
+
+  // ── 外部拖入 PDF → 直接拆书 ──────────────────────────────
+  let dragDepth = 0;
+  function showDropMask() { document.getElementById('dropMask').classList.add('show'); }
+  function hideDropMask() { document.getElementById('dropMask').classList.remove('show'); }
+  function isFileDrag(e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
+  }
+  document.addEventListener('dragenter', (e) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    showDropMask();
+  });
+  document.addEventListener('dragover', (e) => { if (isFileDrag(e)) e.preventDefault(); });
+  document.addEventListener('dragleave', (e) => {
+    if (!isFileDrag(e)) return;
+    dragDepth--;
+    if (dragDepth <= 0) { dragDepth = 0; hideDropMask(); }
+  });
+  document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    hideDropMask();
+    const files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    for (const f of Array.from(files)) {
+      // macOS WebKit 的 File 对象带真实路径
+      if (f.path && /\.pdf$/i.test(f.path)) {
+        await uploadByPath(f.path);
+      }
+    }
+  });
+
+  async function uploadByPath(path) {
+    const api = getApi();
+    if (!api) return;
+    if (uploading) { showToast(t('uploadBusy'), 'err'); return; }
+    uploading = true;
+    document.getElementById('btnUpload').disabled = true;
+    setUploadEngine(useEngine());
+    showUploadProgress(0);
+    try {
+      const r = await api.upload_by_path(path, null, useEngine());
+      hideUploadProgress();
+      if (!r || !r.ok) {
+        if (r && r.reason === 'scan' && r.path && useEngine() === 'fast') showScanConfirm(r.path);
+        else if (r && r.reason !== 'cancel') showToast('❌ ' + (msg(r.message) || t('processFailedRaw')), 'err');
+        return;
+      }
+      showToast('✅ ' + msg(r.message));
+      refreshBooks();
+    } catch (e) {
+      hideUploadProgress();
+      showToast(t('processFailed', { msg: (e && e.message) ? e.message : t('unknownError') }), 'err');
+    } finally {
+      uploading = false;
+      document.getElementById('btnUpload').disabled = false;
+    }
+  }
+
+  // ── 书库树 + 选中 ─────────────────────────────────────────
+  let currentScope = null;   // null=全部 | {type:'book'|'folder', id, name}
+  let uploadTargetFolderId = null; // 右键「添加 PDF」的目标文件夹
+
+  function scopeDesc() {
+    if (!currentScope) return t('scopeAll');
+    return currentScope.type === 'book' ? t('scopeBook', { name: currentScope.name }) : t('scopeFolder', { name: currentScope.name });
+  }
+
+  let suggestionRequestId = 0;
+  async function updateSearchPlaceholder() {
+    const input = document.getElementById('q');
+    if (!input) return;
+    const requestId = ++suggestionRequestId;
+    if (!currentScope || currentScope.type !== 'book') {
+      input.placeholder = t('searchPlaceholder');
+      return;
+    }
+    const api = getApi();
+    if (!api || !api.get_search_suggestion) {
+      input.placeholder = t('searchPlaceholder');
+      return;
+    }
+    input.placeholder = t('searchSuggestionLoading');
+    try {
+      const result = await api.get_search_suggestion(currentScope.id);
+      if (requestId !== suggestionRequestId) return;
+      input.placeholder = result && result.suggestion
+        ? t('searchSuggestion', { topic: result.suggestion })
+        : t('searchPlaceholder');
+    } catch (_) {
+      if (requestId === suggestionRequestId) input.placeholder = t('searchPlaceholder');
+    }
+  }
+
+  async function refreshBooks() {
+    const api = getApi();
+    if (!api) return;
+    try {
+      const r = await api.list_library();
+      // 数据签名：内容没变就不重建 DOM（避免重复渲染）
+      const sig = JSON.stringify(r);
+      if (window._libSig === sig) return window._totalBooks || 0;
+      window._libSig = sig;
+      const list = document.getElementById('bookList');
+      const count = document.getElementById('libCount');
+      const totalBooks = r.root_books.length + r.folders.reduce((s, f) => s + f.books.length, 0);
+      window._totalBooks = totalBooks;
+      count.textContent = totalBooks + ' ' + t('booksUnit');
+      const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const bookHtml = (b) => `<div class="book-item${currentScope && currentScope.type==='book' && currentScope.id===b.id ? ' selected' : ''}" data-doc-id="${b.id}">
+        <span class="name"><span class="ico">📖</span> ${esc(b.name)}</span>${b.pages ? `<span class="n">${b.pages} ${t('pagesUnit')}</span>` : ''}</div>`;
+      if (!r.folders.length && !r.root_books.length) {
+        list.innerHTML = `<div class="book-empty">${t('emptyLib')}</div>`;
+        return totalBooks;
+      }
+      let html = '';
+      for (const f of r.folders) {
+        const collapsed = collapsedFolders.has(f.id);
+        html += `<div class="folder-item${currentScope && currentScope.type==='folder' && currentScope.id===f.id ? ' selected' : ''}" data-folder-id="${f.id}">
+          <span class="arrow${collapsed ? '' : ' open'}" onclick="event.stopPropagation(); toggleFolder(${f.id})">▶</span>
+          <span class="name"><span class="ico">📁</span> ${esc(f.name)}</span><span class="n">${f.books.length} ${t('booksUnit')}</span></div>`;
+        if (!collapsed) {
+          html += `<div class="folder-children">${f.books.map(bookHtml).join('')}</div>`;
+        }
+      }
+      html += r.root_books.map(bookHtml).join('');
+      list.innerHTML = html;
+      return totalBooks;
+    } catch (e) { return null; }
+  }
+
+  // ── 折叠 ──────────────────────────────────────────────────
+  let collapsedFolders = new Set();
+  function toggleFolder(id) {
+    if (collapsedFolders.has(id)) collapsedFolders.delete(id); else collapsedFolders.add(id);
+    forceRefreshBooks();
+  }
+
+  // ── 鼠标跟手拖拽（书本 → 文件夹 / 根目录） ────────────────
+  function onBookMouseDown(e) {
+    // 只处理左键
+    if (e.button !== 0) return;
+    const bookEl = e.target.closest ? e.target.closest('[data-doc-id]') : null;
+    if (!bookEl) return;
+    const docId = parseInt(bookEl.dataset.docId, 10);
+    const startX = e.clientX, startY = e.clientY;
+    const rect = bookEl.getBoundingClientRect();
+    let active = false;
+    let clone = null;
+    let suppressClick = false;
+
+    function onMove(ev) {
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (!active && Math.abs(dx) + Math.abs(dy) > 6) {
+        active = true;
+        suppressClick = true;
+        clone = bookEl.cloneNode(true);
+        clone.classList.add('drag-clone');
+        clone.style.left = (rect.left + dx) + 'px';
+        clone.style.top = (rect.top + dy) + 'px';
+        clone.style.width = rect.width + 'px';
+        document.body.appendChild(clone);
+        bookEl.classList.add('dragging');
+      }
+      if (active && clone) {
+        clone.style.left = (rect.left + dx) + 'px';
+        clone.style.top = (rect.top + dy) + 'px';
+        // 目标文件夹高亮
+        document.querySelectorAll('.folder-item.drag-over').forEach(f => f.classList.remove('drag-over'));
+        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        const folderEl = target && target.closest ? target.closest('[data-folder-id]') : null;
+        if (folderEl) folderEl.classList.add('drag-over');
+      }
+    }
+
+    function onUp(ev) {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      document.querySelectorAll('.folder-item.drag-over').forEach(f => f.classList.remove('drag-over'));
+      if (active) {
+        ev.preventDefault();
+        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        const folderEl = target && target.closest ? target.closest('[data-folder-id]') : null;
+        if (clone) clone.remove();
+        bookEl.classList.remove('dragging');
+        window._suppressNextClick = true; // 抑制随后的 click（避免误选中）
+        let dest = null;
+        if (folderEl) {
+          dest = parseInt(folderEl.dataset.folderId, 10);
+        } else if (target && bookList.contains(target) && !(target.closest && target.closest('[data-doc-id]'))) {
+          dest = null; // 根目录
+        }
+        if (dest !== undefined) moveBookTo(docId, dest);
+      }
+    }
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  }
+
+  async function moveBookTo(docId, folderId) {
+    const api = getApi();
+    if (!api) return;
+    const r = await api.move_book(docId, folderId);
+    if (r && r.ok) {
+      if (folderId !== null && folderId !== undefined) collapsedFolders.delete(folderId); // 自动展开目标
+      refreshBooks();
+      showToast(folderId !== null && folderId !== undefined ? t('movedToFolder') : t('movedToRoot'));
+    } else {
+      showToast(t('moveFailed'), 'err');
+    }
+  }
+
+  async function viewBook(id, mode) {
+    const api = getApi();
+    if (!api) return;
+    const r = await api.open_viewer(id, { mode: mode || 'pdf' });
+    if (r && !r.ok) showToast((msg(r.message) || t('opFailed')), 'err');
+  }
+
+  // 搜索结果 → 查看原文（PDF 跳页 + markdown 定位）
+  async function viewResult(bookId, chunkId, pdfPage) {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    try {
+      const r = await api.open_viewer(bookId, { chunk_id: chunkId, page: pdfPage });
+      if (r && !r.ok) showToast((msg(r.message) || t('opFailed')), 'err');
+    } catch (e) {
+      showToast('❌ ' + (e && e.message ? e.message : t('unknownError')), 'err');
+    }
+  }
+
+  // ── 删除确认 ──────────────────────────────────────────────
+  let pendingDelete = null;
+  function openConfirm(bookId, name) {
+    pendingDelete = bookId;
+    document.getElementById('confirmText').textContent = t('confirmDeleteText', { name });
+    document.getElementById('confirmMask').classList.add('show');
+  }
+  function closeConfirm() {
+    document.getElementById('confirmMask').classList.remove('show');
+    pendingDelete = null;
+  }
+  async function doDeleteBook() {
+    const api = getApi();
+    if (!api || pendingDelete === null) return;
+    const id = pendingDelete;
+    closeConfirm();
+    const r = await api.delete_book(id);
+    if (r && r.ok) {
+      showToast(t('bookDeleted'));
+      // 如果删除的是当前选中范围的书，取消选中
+      if (currentScope && currentScope.type === 'book' && currentScope.id === id) {
+        currentScope = null;
+        updateScopeHint();
+        updateSearchPlaceholder();
+      }
+      refreshBooks();
+    } else {
+      showToast(t('deleteFailed') + ((r && msg(r.message)) ? ' ' + msg(r.message) : ''), 'err');
+    }
+  }
+
+  function selectBook(id, name) {
+    if (currentScope && currentScope.type === 'book' && currentScope.id === id) {
+      currentScope = null; // 再点一次取消选中
+    } else {
+      currentScope = { type: 'book', id, name };
+    }
+    forceRefreshBooks();
+    updateScopeHint();
+    updateSearchPlaceholder();
+    if (window.innerWidth <= 560) toggleSidebar(false); // 手机上选完书收起抽屉
+  }
+
+  // ── 页码校准 ──────────────────────────────────────────────
+  let calibDocId = null;
+  let calibPoints = [];
+
+  async function openCalibrate(bid) {
+    calibDocId = bid;
+    calibPoints = [];
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    try {
+      const d = await api.book_detail(bid);
+      if (d && d.calib_points) calibPoints = d.calib_points;
+    } catch (e) { /* 读不到就按无校准处理 */ }
+    document.getElementById('calibPdf').value = '';
+    document.getElementById('calibBook').value = '';
+    renderCalib(calibPoints, null);
+    document.getElementById('calibMask').classList.add('show');
+  }
+
+  function closeCalib() {
+    document.getElementById('calibMask').classList.remove('show');
+    calibDocId = null;
+  }
+
+  function renderCalib(points, sample) {
+    const box = document.getElementById('calibPoints');
+    const clearBtn = document.getElementById('calibClearBtn');
+    if (!points || !points.length) {
+      box.innerHTML = `<div style="color:var(--muted)">${t('calibEmpty')}</div>`;
+      clearBtn.style.display = 'none';
+    } else {
+      const offsets = points.map(p => p[0] - p[1]);
+      const consistent = offsets.every(o => o === offsets[0]);
+      const modeText = points.length >= 2
+        ? (consistent ? t('calibModeConsistent') : t('calibModeInconsistent'))
+        : t('calibModeFixed');
+      box.innerHTML = points.map(p => t('calibPointRow', { pdf: p[0], book: p[1] })).join('<br>')
+        + `<div style="color:var(--muted);margin-top:4px">${modeText}</div>`;
+      clearBtn.style.display = '';
+    }
+    const pv = document.getElementById('calibPreview');
+    if (sample && sample.length) {
+      pv.innerHTML = t('calibPreviewLabel') + ' ' +
+        sample.map(s => t('calibSampleRow', { pdf: s.pdf, book: s.book != null ? s.book : '—' })).join(' · ');
+    } else {
+      pv.innerHTML = '';
+    }
+  }
+
+  async function addCalibPoint() {
+    const api = getApi();
+    if (!api || calibDocId === null) return;
+    const pdf = parseInt(document.getElementById('calibPdf').value, 10);
+    const book = parseInt(document.getElementById('calibBook').value, 10);
+    if (!pdf || !book) { showToast(t('calibInputNeeded'), 'err'); return; }
+    try {
+      const r = await api.calibrate_page(calibDocId, pdf, book);
+      if (r && r.ok) {
+        calibPoints = r.points || [];
+        renderCalib(r.points, r.sample);
+        document.getElementById('calibPdf').value = '';
+        document.getElementById('calibBook').value = '';
+      } else {
+        showToast((r && msg(r.message)) || t('calibFailed'), 'err');
+      }
+    } catch (e) {
+      showToast(t('serviceNotReady'), 'err');
+    }
+  }
+
+  async function clearCalib() {
+    const api = getApi();
+    if (!api || calibDocId === null) return;
+    try {
+      const r = await api.clear_calibration(calibDocId);
+      if (r && r.ok) {
+        calibPoints = [];
+        renderCalib([], null);
+      } else {
+        showToast((r && msg(r.message)) || t('calibClearFailed'), 'err');
+      }
+    } catch (e) {
+      showToast(t('serviceNotReady'), 'err');
+    }
+  }
+  // 语言切换后强制重建书库树（数据签名不变但单位文案要刷新）
+  function forceRefreshBooks() {
+    window._libSig = null;
+    refreshBooks();
+  }
+
+  function selectFolder(id, name) {
+    if (currentScope && currentScope.type === 'folder' && currentScope.id === id) {
+      currentScope = null;
+    } else {
+      currentScope = { type: 'folder', id, name };
+    }
+    forceRefreshBooks();
+    updateScopeHint();
+    updateSearchPlaceholder();
+    if (window.innerWidth <= 560) toggleSidebar(false);
+  }
+
+  function updateScopeHint() {
+    const hint = document.getElementById('hint');
+    if (hint) hint.textContent = t('scopePrefix', { scope: scopeDesc() }) + ' · ' + (lang === 'en' ? 'results show page & section' : '结果带页码和章节定位');
+  }
+
+  // ── 右键菜单 ──────────────────────────────────────────────
+  document.getElementById('bookList').addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const folderEl = e.target.closest('[data-folder-id]');
+    const bookEl = e.target.closest('[data-doc-id]');
+    const menu = document.getElementById('ctxMenu');
+    let items = [];
+    // 线上版（web 模式）：右键菜单只保留搜索相关项
+    if (window.__PRISM_ONLINE) {
+      if (bookEl) {
+        const bid = parseInt(bookEl.dataset.docId, 10);
+        items = [
+          { icon: '🔍', label: t('ctxSearchBook'), fn: () => selectBook(bid, bookEl.querySelector('.name').textContent) },
+        ];
+      } else {
+        return; // 空白/文件夹无线上操作
+      }
+      menu.innerHTML = items.map((it, i) =>
+        `<div class="item" data-i="${i}"><span class="ico">${it.icon}</span><span>${it.label}</span></div>`
+      ).join('');
+      menu.style.display = 'block';
+      const mw = 180, mh = items.length * 36 + 10;
+      menu.style.left = Math.min(e.clientX, window.innerWidth - mw) + 'px';
+      menu.style.top = Math.min(e.clientY, window.innerHeight - mh) + 'px';
+      menu.querySelectorAll('.item').forEach(el => {
+        el.onclick = () => { menu.style.display = 'none'; items[parseInt(el.dataset.i, 10)].fn(); };
+      });
+      return;
+    }
+    if (folderEl) {
+      const fid = parseInt(folderEl.dataset.folderId, 10);
+      items = [
+        { icon: '📁', label: t('ctxAddToFolder'), fn: () => { uploadTargetFolderId = fid; upload(); } },
+        { icon: '✏️', label: t('ctxRenameFolder'), fn: () => openInput('rename_folder', fid, folderEl.querySelector('.name').textContent) },
+        { icon: '🔍', label: t('ctxSearchFolder'), fn: () => selectFolder(fid, folderEl.querySelector('.name').textContent) },
+      ];
+    } else if (bookEl) {
+      const bid = parseInt(bookEl.dataset.docId, 10);
+      items = [
+        { icon: '👁', label: t('ctxViewBook'), fn: () => viewBook(bid, 'pdf') },
+        { icon: '📝', label: t('ctxViewMd'), fn: () => viewBook(bid, 'md') },
+        { icon: '✏️', label: t('ctxRename'), fn: () => openInput('rename_book', bid, bookEl.querySelector('.name').textContent) },
+        { icon: '🔍', label: t('ctxSearchBook'), fn: () => selectBook(bid, bookEl.querySelector('.name').textContent) },
+        { icon: '🔢', label: t('ctxCalibratePage'), fn: () => openCalibrate(bid) },
+        { icon: '🗑', label: t('ctxDeleteBook'), fn: () => openConfirm(bid, bookEl.querySelector('.name').textContent) },
+      ];
+    } else {
+      items = [
+        { icon: '📁', label: t('ctxNewFolder'), fn: () => openInput('create_folder', null, '') },
+        { icon: '📄', label: t('ctxAddRoot'), fn: () => upload() },
+      ];
+    }
+    menu.innerHTML = items.map((it, i) =>
+      `<div class="item" data-i="${i}"><span class="ico">${it.icon}</span><span>${it.label}</span></div>`
+    ).join('');
+    menu.style.display = 'block';
+    // 位置（不超出窗口）
+    const mw = 180, mh = items.length * 36 + 10;
+    menu.style.left = Math.min(e.clientX, window.innerWidth - mw) + 'px';
+    menu.style.top = Math.min(e.clientY, window.innerHeight - mh) + 'px';
+    menu.querySelectorAll('.item').forEach(el => {
+      el.onclick = () => { menu.style.display = 'none'; items[parseInt(el.dataset.i, 10)].fn(); };
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('ctxMenu');
+    if (menu && !menu.contains(e.target)) menu.style.display = 'none';
+  });
+
+  // 左键选中（拖拽产生的 click 会被抑制）
+  document.getElementById('bookList').addEventListener('click', (e) => {
+    if (window._suppressNextClick) { window._suppressNextClick = false; return; }
+    const folderEl = e.target.closest('[data-folder-id]');
+    const bookEl = e.target.closest('[data-doc-id]');
+    if (folderEl) selectFolder(parseInt(folderEl.dataset.folderId, 10), folderEl.querySelector('.name').textContent);
+    else if (bookEl) selectBook(parseInt(bookEl.dataset.docId, 10), bookEl.querySelector('.name').textContent);
+  });
+
+  // 鼠标跟手拖拽（书本）
+  bookList.addEventListener('mousedown', onBookMouseDown);
+
+  // ── 通用输入弹窗 ──────────────────────────────────────────
+  let pendingInput = null; // {action, id}
+  function openInput(action, id, currentName) {
+    pendingInput = { action, id };
+    const titles = { create_folder: t('inputTitleNew'), rename_folder: t('inputTitleRenameFolder'), rename_book: t('inputTitleRenameBook') };
+    document.getElementById('inputTitle').textContent = titles[action] || t('inputTitleNew');
+    const input = document.getElementById('inputValue');
+    input.value = currentName || '';
+    document.getElementById('inputMask').classList.add('show');
+    setTimeout(() => { input.focus(); input.select(); }, 100);
+  }
+  function closeInput() {
+    document.getElementById('inputMask').classList.remove('show');
+    pendingInput = null;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('inputMask').classList.contains('show')) {
+      closeInput();
+    }
+  });
+  async function confirmInput() {
+    const api = getApi();
+    if (!api || !pendingInput) return;
+    const val = document.getElementById('inputValue').value.trim();
+    if (!val) { showToast(t('nameEmpty'), 'err'); return; }
+    const action = pendingInput.action;
+    const id = pendingInput.id;
+    let r;
+    try {
+      if (action === 'create_folder') r = await api.create_folder(val);
+      else if (action === 'rename_folder') r = await api.rename_folder(id, val);
+      else if (action === 'rename_book') r = await api.rename_book(id, val);
+    } catch (e) { r = { ok: false, message: String(e) }; }
+    closeInput();
+    if (r && r.ok) {
+      showToast(t('savedToast'));
+      // 如果重命名的是当前选中的对象，同步 scope 名称
+      if (currentScope && ((action === 'rename_book' && currentScope.type === 'book') || (action === 'rename_folder' && currentScope.type === 'folder'))) {
+        currentScope.name = val;
+      }
+      refreshBooks();
+      updateScopeHint();
+    } else {
+      showToast('❌ ' + ((r && msg(r.message)) || t('opFailed')), 'err');
+    }
+  }
+
+  async function search() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    const q = document.getElementById('q').value.trim();
+    const box = document.getElementById('results');
+    const hint = document.getElementById('hint');
+    if (!q) { showToast(t('askFirst'), 'err'); return; }
+    box.innerHTML = '<div class="empty-state"><div class="big">⏳</div><p>' + t('aiReading') + '</p></div>';
+    try {
+      const r = await api.search(q, 8, currentScope);
+      hint.textContent = t('scopePrefix', { scope: scopeDesc() }) + ' · ' + t('hitCount', { q, n: r.count });
+      if (!r.count) {
+        box.innerHTML = `<div class="empty-state"><div class="big">🔍</div><p>${t('noHits')}</p></div>`;
+        return;
+      }
+      const aiCard = `<div class="ai-card">
+        <div class="ai-head">
+          <span style="display:flex;align-items:center"><span class="t">✨ ${t('aiTitle')}</span><span class="sub">${lang === 'en' ? 'based on passages below' : '基于检索到的教材片段'}</span></span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <select id="qtype" class="qtype-select" title="${lang === 'en' ? 'Question type' : '题型'}">
+              <option value="knowledge">${lang === 'en' ? 'Knowledge' : '知识点'}</option>
+              <option value="single">${lang === 'en' ? 'Single' : '单选'}</option>
+              <option value="multi">${lang === 'en' ? 'Multiple' : '多选'}</option>
+              <option value="short">${lang === 'en' ? 'Short answer' : '简答'}</option>
+              <option value="judge">${lang === 'en' ? 'True/False' : '判断'}</option>
+            </select>
+            <button class="btn-ai" id="btnAi" onclick="aiSummary()">${t('aiBtn')}</button>
+          </span>
+        </div>
+        <div class="ai-body" id="aiBody"><span class="ai-placeholder">${lang === 'en' ? 'Click Summarize — AI will compose an answer from the passages below (uses your API quota).' : '点击「生成总结」，AI 会基于下方教材片段整理成一段回答（消耗你的 DeepSeek 额度）。'}</span></div>
+      </div>`;
+      // 同一 (书, PDF页) 的多个片段合并成一张卡片
+      const groups = [];
+      const byKey = {};
+      r.results.forEach(h => {
+        const key = (h.book_id ?? 'b') + ':' + (h.pdf_page ?? h.page ?? '');
+        if (!byKey[key]) {
+          byKey[key] = {
+            book_id: h.book_id, pdf_page: h.pdf_page, page: h.page,
+            book_page: h.book_page,  // 教材页（校准/自动检测）——漏掉则校准双显失效
+            book_title: h.book_title, section: h.section, match_type: h.match_type,
+            chunk_id: h.id, texts: [h.text], count: 1,
+          };
+          groups.push(byKey[key]);
+        } else {
+          byKey[key].texts.push(h.text);
+          byKey[key].count++;
+        }
+      });
+      box.innerHTML = aiCard + groups.map(h => {
+        const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        // 合并同页文本（去重相邻），截断总长
+        let merged = '';
+        const seenText = new Set();
+        h.texts.forEach(t => {
+          const k = t.slice(0, 30);
+          if (seenText.has(k)) return;
+          seenText.add(k);
+          merged += (merged ? '\n\n' : '') + t;
+        });
+        if (merged.length > 900) merged = merged.slice(0, 900) + '…';
+        const terms = q.split(/[\s,，。、]+/).filter(t=>t.length>=2);
+        const html = mdToHtml(merged, terms);
+        return `<div class="result-card">
+          <div class="result-meta"><span class="book">${esc(h.book_title)}</span>${h.book_page ? `<span>· ${t('pageBookPrefix', { b: h.book_page, p: h.page })}</span>` : `<span>· ${t('pagePrefix', { p: h.page })}</span>`}<span>· ${h.match_type}</span>${h.count > 1 ? `<span class="result-multi">· ${h.count} 段</span>` : ''}<button class="btn-view" onclick="viewResult(${h.book_id}, ${h.chunk_id}, ${h.pdf_page})">${t('viewBtn')}</button></div>
+          ${h.section ? `<div class="result-section">${esc(h.section)}</div>` : ''}
+          <div class="result-text">${html}</div>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      box.innerHTML = `<div class="empty-state"><div class="big">⚠️</div><p>${t('searchFailed')}</p></div>`;
+    }
+  }
+
+  // 页面加载完成后 pywebview 注入 api 并触发本事件
+  window.addEventListener('pywebviewready', async () => {
+    const st = document.getElementById('bridgeStatus');
+    if (st) st.textContent = t('connected');
+    // 语言：启动时无条件从后端（config.json）拉取持久语言。
+    const api0 = getApi();
+    if (api0 && api0.get_language) {
+      try {
+        const r = await api0.get_language();
+        if (r && r.ok && r.lang && r.lang !== lang) setLang(r.lang);
+      } catch (e) { /* 后端不可用则保持默认 zh */ }
+    }
+    applyLang();
+    const totalBooks = await refreshBooks();
+    refreshKeyStatus();
+    loadEngineStatus();
+    // 兼容品牌升级：已有书库视为老用户，不因 App 改名再次弹教学
+    if (!localStorage.getItem('shushou_onboarded')) {
+      if (totalBooks > 0) localStorage.setItem('shushou_onboarded', '1');
+      else if (totalBooks === 0) setTimeout(showOnboard, 600);
+    }
+  });
+
+  // ── 设置 · AI 密钥 ─────────────────────────────────────────
+  async function refreshKeyStatus() {
+    const api = getApi();
+    if (!api) return;
+    try {
+      const r = await api.get_settings();
+      const dot = document.getElementById('keyDot');
+      if (dot) { dot.className = 'dot ' + (r.has_api_key ? 'on' : 'off'); dot.title = r.has_api_key ? t('keyConfigured') : t('keyNotConfigured'); }
+    } catch (e) { /* ignore */ }
+  }
+
+  async function openSettings() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    document.getElementById('apiKeyInput').value = '';
+    try {
+      const r = await api.get_settings();
+      providerDefaults = r.providers || null;
+      keyStatus = r.key_status || null;
+      const sel = document.getElementById('providerSelect');
+      sel.innerHTML = Object.entries(r.providers || {})
+        .map(([k, v]) => `<option value="${k}"${k === r.provider ? ' selected' : ''}>${v.label}</option>`)
+        .join('');
+      document.getElementById('baseUrlInput').value = r.base_url || '';
+      document.getElementById('modelInput').value = r.model || '';
+      document.getElementById('promptInput').value = (r && r.system_prompt) || '';
+      updateKeyStatusUI();
+      // API 端口
+      try {
+        const a = await api.get_api_status();
+        const portInput = document.getElementById('apiPortInput');
+        const hint = document.getElementById('apiStatusHint');
+        // 输入框直接显示完整地址（可编辑可复制）
+        portInput.value = (a && a.url) || 'http://127.0.0.1:8765';
+        document.getElementById('apiTokenInput').value = (a && a.token) || '';
+        if (hint) {
+          if (a && a.enabled) {
+            hint.textContent = a.hint || (a.token_enabled ? '🔒 ' + t('apiTokenHint') : t('apiPortSaved'));
+          } else {
+            hint.textContent = t('apiNotStarted');
+          }
+        }
+        loadEngineStatus();
+      } catch (e) { /* ignore */ }
+    } catch (e) { /* ignore */ }
+    document.getElementById('settingsMask').classList.add('show');
+  }
+  function closeSettings() {
+    document.getElementById('settingsMask').classList.remove('show');
+  }
+  // ══════════════ 新手教学向导 ══════════════
+  const ONBOARD = {
+    zh: [
+      { icon: '👋', title: '欢迎使用棱镜书库',
+        body: '<p>本地书库 · 数据不出电脑。把 PDF 教材导入后，自动拆成可检索的片段，支持 AI 问答、PDF 阅读与标注。</p>',
+        tip: '接下来用 4 步带你上手，约 2 分钟。' },
+      { icon: '📥', title: '第 1 步 · 导入 PDF',
+        body: '<ul><li>把 PDF 教材<strong>直接拖进窗口</strong>，或点右上角「＋ 添加 PDF」</li><li>电子版秒级拆书；扫描件会自动引导你换引擎</li><li>右键空白处可以<strong>新建文件夹</strong>分类（如「教材库一」）</li></ul>' },
+      { icon: '🤖', title: '第 2 步 · 选择 AI 模型',
+        body: '<p>想用「AI 总结」功能，需要一个大模型服务的 API Key。</p><ul><li>设置 → 🤖 AI 回答：选供应商（DeepSeek / 智谱 / Ollama…），填 API Key</li><li>本地 <code>Ollama</code> 免费、无需 Key</li></ul>',
+        tip: '申请 Key 的详细教程：左下角「❓ 使用指南 · 如何申请 API」',
+        btn: { label: '打开设置 → AI 回答', fn: 'openSettingsAndPane("paneAi")' } },
+      { icon: '📚', title: '第 3 步 · 选择拆书引擎',
+        body: '<p>顶栏「拆书引擎」选择解析方式：</p><ul><li>⚡ <strong>快速</strong>：电子版秒拆（默认）</li><li>🧠 <strong>MinerU</strong>：本地高质量，扫描件也能拆（需先安装）</li><li>☁️ <strong>云端 OCR</strong>：填自己的 Key，扫描件也能拆，自动带页码</li></ul>',
+        btn: { label: '打开设置 → 拆书引擎', fn: 'openSettingsAndPane("paneParse")' } },
+      { icon: '📖', title: '第 4 步 · 阅读与标注',
+        body: '<ul><li>右键书本 →「查看 PDF」或「查看 Markdown」分开阅读</li><li>PDF：滚动翻页、<code>⌘/Ctrl+滚轮</code>缩放、左上角输入页码直达</li><li>选中文字 → <strong>荧光笔 / 下划线</strong>，自动保存，下次打开还在</li><li>接入 AI agent 后，可以直接让它"打开某页"</li></ul>' },
+    ],
+    en: [
+      { icon: '👋', title: 'Welcome to Prism Library',
+        body: '<p>Local library · your data never leaves this Mac. Import PDF textbooks and they are split into searchable chunks with AI Q&A, PDF reading and annotation.</p>',
+        tip: '4 quick steps, about 2 minutes.' },
+      { icon: '📥', title: 'Step 1 · Import PDF',
+        body: '<ul><li><strong>Drag a PDF</strong> into the window, or click "＋ Add PDF"</li><li>Digital PDFs are split instantly; scanned ones guide you to another engine</li><li>Right-click empty space to <strong>create folders</strong> (e.g. "Library 1")</li></ul>' },
+      { icon: '🤖', title: 'Step 2 · Pick an AI model',
+        body: '<p>To use "AI Summary" you need an API key from an LLM provider.</p><ul><li>Settings → 🤖 AI Q&A: choose a provider (DeepSeek / Zhipu / Ollama…) and enter the key</li><li>Local <code>Ollama</code> is free, no key needed</li></ul>',
+        tip: 'Step-by-step key guide: "❓ Guide · Get API keys" at the bottom-left',
+        btn: { label: 'Open Settings → AI Q&A', fn: 'openSettingsAndPane("paneAi")' } },
+      { icon: '📚', title: 'Step 3 · Choose a parse engine',
+        body: '<p>Pick the engine from the top bar:</p><ul><li>⚡ <strong>Fast</strong>: instant for digital PDFs (default)</li><li>🧠 <strong>MinerU</strong>: local high quality, handles scanned PDFs (install required)</li><li>☁️ <strong>Cloud OCR</strong>: bring your own key, handles scans with page numbers</li></ul>',
+        btn: { label: 'Open Settings → Parse engine', fn: 'openSettingsAndPane("paneParse")' } },
+      { icon: '📖', title: 'Step 4 · Read & annotate',
+        body: '<ul><li>Right-click a book → "View PDF" or "View Markdown"</li><li>PDF: scroll to flip, <code>⌘/Ctrl+wheel</code> to zoom, type a page number to jump</li><li>Select text → <strong>highlight / underline</strong>, saved automatically</li><li>With an AI agent connected, you can ask it to "open page X"</li></ul>' },
+    ],
+  };
+  let onboardStep = 0;
+  function showOnboard() {
+    onboardStep = 0;
+    renderOnboard();
+    document.getElementById('onboardMask').classList.add('show');
+  }
+  function renderOnboard() {
+    const steps = ONBOARD[lang] || ONBOARD.zh;
+    const s = steps[onboardStep];
+    const box = document.getElementById('onboardStep');
+    const btn = document.getElementById('onboardNext');
+    // 从 fn 字符串解析目标设置栏（'openSettingsAndPane("paneAi")' → paneAi）
+    let goPane = null;
+    if (s.btn && s.btn.fn) {
+      const m = s.btn.fn.match(/"(\w+)"/);
+      goPane = m ? m[1] : null;
+    }
+    box.innerHTML = `<div class="onboard-step"><div class="onboard-icon">${s.icon}</div><h2>${s.title}</h2>${s.body}${s.tip ? `<div class="tip">💡 ${s.tip}</div>` : ''}${s.btn ? `<div style="margin-top:12px"><button class="btn btn-primary" data-gopane="${goPane || ''}">${s.btn.label}</button></div>` : ''}</div>`;
+    box.querySelectorAll('[data-gopane]').forEach(b => {
+      b.onclick = () => openSettingsAndPane(b.dataset.gopane);
+    });
+    document.getElementById('onboardDots').innerHTML = steps.map((_, i) => `<i class="${i === onboardStep ? 'on' : ''}"></i>`).join('');
+    btn.textContent = (onboardStep === steps.length - 1) ? t('onboardStart') : t('onboardNext');
+  }
+  function onboardNext() {
+    const steps = ONBOARD[lang] || ONBOARD.zh;
+    if (onboardStep < steps.length - 1) { onboardStep++; renderOnboard(); }
+    else closeOnboard();
+  }
+  function closeOnboard() {
+    document.getElementById('onboardMask').classList.remove('show');
+    localStorage.setItem('shushou_onboarded', '1');
+  }
+  function skipOnboard() { closeOnboard(); }
+  function openSettingsAndPane(pane) {
+    // 不关闭向导：设置弹窗盖在上面，关闭设置后回到向导原步骤
+    openSettings();
+    switchSettingsPane(pane);
+  }
+
+  // 使用指南弹窗内容（按语言渲染两套，避免内联硬编码中文）
+  const HELP_BODY = {
+    zh: `
+      <h4>〇、为什么要申请 API？</h4>
+      <div class="help-list" style="line-height:1.8">
+        「AI 总结」需要调用大模型的云端服务（相当于请一个 AI 帮你读教材），这些服务需要一串凭证——API Key。
+        <ul style="margin-top:6px">
+          <li><b>Key 是什么</b>：一串只属于你的密钥，相当于 AI 服务的「账号密码」</li>
+          <li><b>为什么要自己申请</b>：AI 服务按使用量计费（一次问答约几厘钱），Key 由你掌控，额度和余额都在你自己的账号里</li>
+          <li><b>Key 存在哪</b>：只存在你自己的电脑里（设置里填一次即可），不会上传到任何服务器</li>
+          <li><b>可以不申请吗</b>：可以——搜索、阅读、标注都不需要 Key，只有「AI 总结」需要</li>
+        </ul>
+      </div>
+      <div class="help-tip">申请流程很简单：选一个服务商 → 注册账号 → 复制 Key → 粘贴到 设置 → AI 回答 里。下面就是各家申请入口。</div>
+
+      <h4>一、申请 API Key（选一个即可）</h4>
+      <table class="help-table">
+        <tr><th>服务</th><th>用途</th><th>申请地址</th><th>免费额度</th></tr>
+        <tr><td><b>DeepSeek</b></td><td>AI 总结（便宜）</td><td>platform.deepseek.com → API Keys</td><td>充值制，极便宜</td></tr>
+        <tr><td><b>智谱 GLM</b></td><td>AI 总结 / 云端拆书</td><td>open.bigmodel.cn → API Keys</td><td>GLM-4V-Flash 免费</td></tr>
+        <tr><td><b>通义千问</b></td><td>AI 总结 / 云端拆书</td><td>dashscope.aliyun.com → API-KEY</td><td>新用户有赠额</td></tr>
+        <tr><td><b>Mistral</b></td><td>AI 总结 / 云端拆书</td><td>console.mistral.ai → API Keys</td><td>有免费试用</td></tr>
+        <tr><td><b>Ollama</b></td><td>AI 总结（完全本地）</td><td>ollama.com 下载，无需 Key</td><td>免费</td></tr>
+      </table>
+      <div class="help-tip">申请到 Key 后：设置 → 🤖 AI 回答（填供应商 + Key）；云端拆书则去 设置 → 📚 拆书引擎 → 云端 OCR 供应商。</div>
+
+      <h4>二、把书加进书库</h4>
+      <ul class="help-list">
+        <li><b>拖拽</b>：把 PDF 直接拖进窗口即可（自动拆书）；或用右上角「＋ 添加 PDF」。</li>
+        <li><b>选引擎</b>（顶栏「拆书引擎」）：⚡ 快速 = 电子版秒拆；🧠 MinerU = 本地高质量（扫描件也行，需先安装）；云端 OCR = 用你自己的 Key，扫描件也能拆，自动带页码。</li>
+        <li>扫描件在快速模式下会自动引导你换引擎，不会卡死。</li>
+      </ul>
+
+      <h4>三、阅读与标注</h4>
+      <ul class="help-list">
+        <li>右键书本 → 「查看 PDF + Markdown」：左边 PDF 连续滚动，⌘/Ctrl+滚轮缩放；右边整页文字。</li>
+        <li>选中文字会弹出「荧光笔 / 下划线」——标记自动保存，下次打开还在。</li>
+      </ul>
+
+      <h4>四、让 AI Agent 用你的书库</h4>
+      <div class="help-tip">设置 → 🔌 本地 API：填端口（默认 http://127.0.0.1:8765），可选开 Token 鉴权。外部 Agent 可调用：<code>/api/search?q=关键词</code>、<code>/api/books</code>、<code>/api/pdf/{id}</code>、<code>/api/open?book_id=2&amp;page=175</code>（弹窗跳页）。</div>`,
+    en: `
+      <h4>0. Why do I need an API key?</h4>
+      <div class="help-list" style="line-height:1.8">
+        "AI Summary" calls a cloud LLM service (like asking an AI to read the textbook with you). These services require a credential — an API Key.
+        <ul style="margin-top:6px">
+          <li><b>What a Key is</b>: a secret string that belongs only to you — the "account + password" of the AI service</li>
+          <li><b>Why apply yourself</b>: AI services bill by usage (a Q&A costs a fraction of a cent). Your key, your quota, your balance</li>
+          <li><b>Where it is stored</b>: only on your own computer (paste it once in Settings); never uploaded to any server</li>
+          <li><b>Is it mandatory</b>: no — search, reading and annotation need no key; only "AI Summary" does</li>
+        </ul>
+      </div>
+      <div class="help-tip">The flow is simple: pick a provider → register an account → copy the Key → paste it into Settings → AI Q&A. Entry points below.</div>
+
+      <h4>1. Apply for an API key (pick one)</h4>
+      <table class="help-table">
+        <tr><th>Service</th><th>Purpose</th><th>Where to apply</th><th>Free tier</th></tr>
+        <tr><td><b>DeepSeek</b></td><td>AI Summary (cheap)</td><td>platform.deepseek.com → API Keys</td><td>Pay-as-you-go, very cheap</td></tr>
+        <tr><td><b>Zhipu GLM</b></td><td>AI Summary / cloud parse</td><td>open.bigmodel.cn → API Keys</td><td>GLM-4V-Flash free</td></tr>
+        <tr><td><b>Qwen</b></td><td>AI Summary / cloud parse</td><td>dashscope.aliyun.com → API-KEY</td><td>New-user credits</td></tr>
+        <tr><td><b>Mistral</b></td><td>AI Summary / cloud parse</td><td>console.mistral.ai → API Keys</td><td>Free trial</td></tr>
+        <tr><td><b>Ollama</b></td><td>AI Summary (fully local)</td><td>ollama.com — no key needed</td><td>Free</td></tr>
+      </table>
+      <div class="help-tip">After you get a key: Settings → 🤖 AI Q&A (provider + key); for cloud parse go to Settings → 📚 Parse engine → Cloud OCR provider.</div>
+
+      <h4>2. Add books to your library</h4>
+      <ul class="help-list">
+        <li><b>Drag &amp; drop</b>: drop a PDF into the window (it parses automatically), or use "+ Add PDF" in the top-right.</li>
+        <li><b>Pick an engine</b> (top bar "Parse engine"): ⚡ Fast = instant for digital PDFs; 🧠 MinerU = local high quality (handles scans, install first); Cloud OCR = your own key, handles scans, page numbers included.</li>
+        <li>Scanned PDFs in Fast mode auto-prompt you to switch engines — they never hang.</li>
+      </ul>
+
+      <h4>3. Read &amp; annotate</h4>
+      <ul class="help-list">
+        <li>Right-click a book → "View PDF + Markdown": PDF on the left with continuous scroll and ⌘/Ctrl+wheel zoom; full page text on the right.</li>
+        <li>Selecting text pops up "Highlighter / Underline" — marks auto-save and stay next time.</li>
+      </ul>
+
+      <h4>4. Let AI agents use your library</h4>
+      <div class="help-tip">Settings → 🔌 Local API: set the port (default http://127.0.0.1:8765), optional Token auth. External agents can call: <code>/api/search?q=keyword</code>, <code>/api/books</code>, <code>/api/pdf/{id}</code>, <code>/api/open?book_id=2&amp;page=175</code> (opens the viewer at that page).</div>`,
+  };
+
+  function openHelp() {
+    const body = document.getElementById('helpBody');
+    if (body) body.innerHTML = (lang === 'en' ? HELP_BODY.en : HELP_BODY.zh);
+    document.getElementById('helpMask').classList.add('show');
+  }
+  function closeHelp() {
+    document.getElementById('helpMask').classList.remove('show');
+  }
+  function setTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('shushou_theme', t);
+    const sel = document.getElementById('themeSelect');
+    if (sel) sel.value = t;
+  }
+  function initTheme() {
+    const t = localStorage.getItem('shushou_theme') || 'dark';
+    setTheme(t);
+  }
+  function switchSettingsPane(paneId) {
+    document.querySelectorAll('.settings-nav-item').forEach(n => n.classList.toggle('active', n.dataset.pane === paneId));
+    document.querySelectorAll('.settings-pane').forEach(p => p.classList.toggle('active', p.id === paneId));
+  }
+  let providerDefaults = null;
+  let keyStatus = null; // {provider: bool} 各供应商 key 是否已填
+  function updateKeyStatusUI() {
+    const sel = document.getElementById('providerSelect');
+    const p = sel.value;
+    const dot = document.getElementById('keyStatusDot');
+    const input = document.getElementById('apiKeyInput');
+    const has = keyStatus && keyStatus[p];
+    if (dot) dot.className = 'key-dot' + (has ? ' on' : '');
+    if (input) input.placeholder = has ? t('keySavedPlaceholder') : 'sk-...';
+  }
+  function onProviderChange() {
+    const sel = document.getElementById('providerSelect');
+    const p = sel.value;
+    if (providerDefaults && providerDefaults[p]) {
+      document.getElementById('baseUrlInput').value = providerDefaults[p].base_url || '';
+      document.getElementById('modelInput').value = providerDefaults[p].model || '';
+    }
+    updateKeyStatusUI();
+  }
+  async function saveSettings() {
+    const api = getApi();
+    if (!api) return;
+    const provider = document.getElementById('providerSelect').value;
+    const baseUrl = document.getElementById('baseUrlInput').value.trim();
+    const model = document.getElementById('modelInput').value.trim();
+    const key = document.getElementById('apiKeyInput').value.trim();
+    const prompt = document.getElementById('promptInput').value.trim();
+    if (!key && provider !== 'ollama') { showToast(t('needKey'), 'err'); return; }
+    const r = await api.save_settings(key, prompt, provider, baseUrl, model);
+    if (r && r.ok) {
+      showToast(prompt ? t('savedWithPrompt') : t('savedProvider', { label: r.provider_label || provider }));
+      closeSettings();
+      refreshKeyStatus();
+    } else {
+      showToast(t('saveFailed'), 'err');
+    }
+  }
+  async function saveParseEngine(engineId) {
+    const api = getApi();
+    if (!api) return;
+    try {
+      const r = await api.save_parse_settings(engineId || 'fast');
+      if (r && r.ok) {
+        document.getElementById('parseMode').value = engineId || 'fast';
+        showToast(t('engineSaved'));
+      }
+    } catch (e) { /* ignore */ }
+  }
+  async function saveParseKey() {
+    const api = getApi();
+    if (!api) return;
+    const v = document.getElementById('parseVendorSelect').value;
+    const key = document.getElementById('parseKeyInput').value.trim();
+    if (!v) return;
+    try {
+      const r = await api.save_parse_settings('', v, key);
+      if (r && r.ok) {
+        document.getElementById('parseKeyInput').value = '';
+        updateParseKeyDot();
+        showToast(t('engineKeySaved'));
+        loadEngineStatus();
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function updateParseKeyDot() {
+    const v = document.getElementById('parseVendorSelect');
+    const dot = document.getElementById('parseKeyDot');
+    if (dot && window._engineStatus) {
+      dot.classList.toggle('on', !!(window._engineStatus.cloud_keys || {})[v.value]);
+    }
+  }
+
+  async function copyEngineCmd() {
+    const el = document.getElementById('engineCmds');
+    if (!el) return;
+    try {
+      await navigator.clipboard.writeText(el.textContent);
+      showToast(t('engineCopied'));
+    } catch (e) {
+      showToast(t('copyFailed'), 'err');
+    }
+  }
+
+  // ── MinerU 一键安装 ──────────────────────────────────────
+  let mineruPollTimer = null;
+
+  function openUninstallMineru() {
+    document.getElementById('uninstallMineruMask').classList.add('show');
+  }
+  function closeUninstallMineru() {
+    document.getElementById('uninstallMineruMask').classList.remove('show');
+  }
+  async function doUninstallMineru() {
+    const api = getApi();
+    const btn = document.getElementById('btnUninstallMineru');
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    const purgePython = document.getElementById('uninstallPurgePython')?.checked === true;
+    btn.disabled = true;
+    btn.textContent = t('deleting');
+    try {
+      const r = await api.uninstall_mineru(purgePython);
+      closeUninstallMineru();
+      document.getElementById('uninstallPurgePython').checked = false;
+      if (r && r.ok) {
+        showToast('✅ ' + (msg(r.message) || t('mineruUninstalled')));
+        loadEngineStatus();
+      } else {
+        showToast('❌ ' + ((r && msg(r.message)) || t('uninstallFailed')), 'err');
+      }
+    } catch (e) {
+      closeUninstallMineru();
+      showToast('❌ ' + ((e && e.message) || t('unknownError')), 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t('deleteEngineBtn');
+    }
+  }
+
+  async function updateMineruModels() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    try {
+      const r = await api.update_mineru_models();
+      if (!r || !r.ok) {
+        showToast('❌ ' + ((r && msg(r.message)) || t('updateStartFailed')), 'err');
+        return;
+      }
+      showToast(t('modelUpdateStarted'));
+      const idle = document.getElementById('engineInstallIdle');
+      const prog = document.getElementById('engineInstallProgress');
+      if (idle) idle.style.display = 'none';
+      if (prog) prog.style.display = 'block';
+      pollMineruInstall();
+    } catch (e) {
+      showToast('❌ ' + ((e && e.message) || t('unknownError')), 'err');
+    }
+  }
+
+  // ── 检查模型更新：发现新版本先询问，用户同意才更新 ──────
+  function openModelUpdate(text, action) {
+    document.getElementById('modelUpdateText').textContent = text;
+    const btn = document.getElementById('btnModelUpdateYes');
+    btn.dataset.action = action;
+    if (action === 'update') {
+      btn.textContent = t('updateNowBtn');
+    } else if (action === 'baseline') {
+      btn.textContent = t('recordBaselineBtn');
+    }
+    document.getElementById('modelUpdateMask').classList.add('show');
+  }
+  function closeModelUpdate() {
+    document.getElementById('modelUpdateMask').classList.remove('show');
+  }
+  async function confirmModelUpdate() {
+    const action = document.getElementById('btnModelUpdateYes').dataset.action;
+    closeModelUpdate();
+    if (action === 'update') {
+      await updateMineruModels();
+    } else {
+      const api = getApi();
+      try {
+        const r = await api.record_mineru_model_baseline();
+        showToast(r && r.ok ? ('✅ ' + msg(r.message)) : ('❌ ' + ((r && msg(r.message)) || t('recordFailed'))), r && r.ok ? 'ok' : 'err');
+      } catch (e) {
+        showToast('❌ ' + ((e && e.message) || t('unknownError')), 'err');
+      }
+    }
+  }
+  async function checkMineruModelUpdate() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    try {
+      const r = await api.check_mineru_model_update();
+      if (!r || !r.ok) {
+        showToast('❌ ' + ((r && msg(r.message)) || t('checkFailed')), 'err');
+        return;
+      }
+      if (r.status === 'up_to_date') {
+        showToast(t('modelUpToDate'));
+      } else if (r.status === 'outdated') {
+        openModelUpdate(
+          t('modelUpdatePrompt', { local: (r.local || '').slice(0, 12), remote: (r.remote || '').slice(0, 12) }),
+          'update');
+      } else if (r.status === 'unknown') {
+        openModelUpdate(t('baselinePrompt'), 'baseline');
+      } else {
+        showToast('❌ ' + (msg(r.message) || t('checkFailed')), 'err');
+      }
+    } catch (e) {
+      showToast('❌ ' + ((e && e.message) || t('unknownError')), 'err');
+    }
+  }
+
+  // ── 引擎自检：验证各引擎输出格式对齐 ──────────────────────
+  function closeSelfcheck() {
+    document.getElementById('selfcheckMask').classList.remove('show');
+  }
+  async function runSelfcheck() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    const body = document.getElementById('selfcheckBody');
+    body.innerHTML = t('selfcheckRunning');
+    document.getElementById('selfcheckMask').classList.add('show');
+    try {
+      const r = await api.selfcheck_engines();
+      if (!r) { body.innerHTML = t('selfcheckNoResult'); return; }
+      body.innerHTML = (r.results || []).map(it =>
+        `<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:4px">
+           <span>${it.ok ? '✅' : '❌'}</span>
+           <span><b>${it.engine}</b>${it.seconds ? ' <span style="opacity:.6">(' + it.seconds + 's)</span>' : ''}<br>
+           <span style="opacity:.75">${it.detail || ''}</span></span>
+         </div>`).join('') +
+        `<div style="margin-top:8px;font-weight:600;color:${r.ok ? '#5abf5a' : '#e05a5a'}">${r.summary || ''}</div>`;
+    } catch (e) {
+      body.innerHTML = t('selfcheckFailed') + ((e && e.message) || t('unknownError'));
+    }
+  }
+
+  function renderMineruInstall(st) {
+    const idle = document.getElementById('engineInstallIdle');
+    const prog = document.getElementById('engineInstallProgress');
+    if (!idle || !prog) return;
+    if (st.running || (st.done && st.error)) {
+      idle.style.display = 'none';
+      prog.style.display = 'block';
+    } else {
+      idle.style.display = 'block';
+      prog.style.display = 'none';
+    }
+    document.getElementById('engineInstallFill').style.width = (st.pct || 0) + '%';
+    document.getElementById('engineInstallPct').textContent = (st.pct || 0) + '%';
+    const phase = document.getElementById('engineInstallPhase');
+    if (st.done && st.error) {
+      phase.innerHTML = '❌ ' + (st.error || t('installFailed'));
+    } else {
+      phase.textContent = msg(st.message) || t('preparing');
+    }
+    const log = document.getElementById('engineInstallLog');
+    if (log && st.log_tail) {
+      log.textContent = st.log_tail;
+      log.scrollTop = log.scrollHeight;
+    }
+  }
+
+  async function pollMineruInstall() {
+    const api = getApi();
+    if (!api || !api.get_mineru_install_status) return;
+    try {
+      const st = await api.get_mineru_install_status();
+      if (!st || typeof st !== 'object') return;
+      renderMineruInstall(st);
+      if (st.running) {
+        mineruPollTimer = setTimeout(pollMineruInstall, 1500);
+      } else if (st.done && !st.error) {
+        showToast(t('mineruInstallDone'));
+        loadEngineStatus();
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  async function startMineruInstall() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    try {
+      const r = await api.install_mineru();
+      if (!r || !r.ok) {
+        showToast('❌ ' + ((r && msg(r.message)) || t('installStartFailed')), 'err');
+        if (r && r.installed) loadEngineStatus();
+        return;
+      }
+      showToast(t('installStarted'));
+      document.getElementById('engineInstallIdle').style.display = 'none';
+      document.getElementById('engineInstallProgress').style.display = 'block';
+      pollMineruInstall();
+    } catch (e) {
+      showToast('❌ ' + ((e && e.message) || t('unknownError')), 'err');
+    }
+  }
+
+  async function loadEngineStatus() {
+    const api = getApi();
+    if (!api) return;
+    try {
+      const r = await api.get_engine_status();
+      if (!r || !r.ok) return;
+      window._engineStatus = r;
+      // 顶栏引擎菜单（动态渲染）
+      renderEngineMenu(r.engines, r.current);
+      if (r.current) {
+        document.getElementById('parseMode').value = r.current;
+        document.querySelectorAll('.engine-menu-item').forEach(it => {
+          it.classList.toggle('active', it.dataset.v === r.current);
+        });
+      }
+      // 设置弹窗：本地引擎状态
+      const st = document.getElementById('engineStatus');
+      if (st) {
+        st.innerHTML = (r.installed ? t('engineInstalled') : t('engineNotInstalled')) +
+          ' <span style="opacity:.7">· ' + r.engine_dir + '</span>';
+      }
+      const un = document.getElementById('engineUninstall');
+      if (un) un.style.display = r.installed ? 'block' : 'none';
+      const box = document.getElementById('engineInstall');
+      if (box) {
+        box.style.display = r.installed ? 'none' : 'block';
+        const cmds = document.getElementById('engineCmds');
+        if (cmds) cmds.textContent = (r.install_cmds || []).join('\n');
+        // 安装进行中/失败：恢复进度面板显示并继续轮询
+        if (!r.installed && api.get_mineru_install_status) {
+          try {
+            const st = await api.get_mineru_install_status();
+            if (st && (st.running || (st.done && st.error))) {
+              renderMineruInstall(st);
+              if (st.running && !mineruPollTimer) pollMineruInstall();
+            }
+          } catch (_) { /* ignore */ }
+        }
+      }
+      // 云端引擎下拉（设置里选默认引擎）
+      const sel = document.getElementById('parseEngineSelect');
+      if (sel) {
+        sel.innerHTML = (r.engines || []).map(e =>
+          `<option value="${e.id}">${e.label}${e.ready ? '' : t('engineNotReady')}</option>`).join('');
+        sel.value = r.current || 'fast';
+      }
+      // 云端供应商 key 状态
+      const vend = document.getElementById('parseVendorSelect');
+      if (vend) {
+        const opts = (r.engines || []).filter(e => e.type === 'cloud')
+          .map(e => `<option value="${e.id}">${e.label}</option>`).join('');
+        vend.innerHTML = opts || '<option value="">—</option>';
+      }
+      const keyDot = document.getElementById('parseKeyDot');
+      if (keyDot && r.cloud_keys) {
+        const v = vend ? vend.value : '';
+        keyDot.classList.toggle('on', !!r.cloud_keys[v]);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  async function copyApiToken() {
+    const input = document.getElementById('apiTokenInput');
+    const value = input.value.trim();
+    if (!value) { showToast(t('apiTokenEmpty'), 'err'); return; }
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch (e) {
+      const oldType = input.type;
+      input.type = 'text';
+      input.select();
+      document.execCommand('copy');
+      input.setSelectionRange(0, 0);
+      input.type = oldType;
+    }
+    showToast(t('apiTokenCopied'));
+  }
+
+  async function saveApiToken() {
+    const api = getApi();
+    if (!api) return;
+    const v = document.getElementById('apiTokenInput').value.trim();
+    try {
+      const r = await api.save_api_token(v);
+      if (r && r.ok) {
+        showToast(t('apiTokenSaved'));
+      }
+    } catch (e) { showToast('❌ ' + (e.message || t('opFailed')), 'err'); }
+  }
+
+  async function saveApiPort() {
+    const api = getApi();
+    if (!api) return;
+    const v = document.getElementById('apiPortInput').value.trim();
+    // 输入可能是完整 URL（http://127.0.0.1:8765）或纯端口（8765）——提取端口
+    const m = v.match(/:(\d+)\s*$/) || v.match(/^(\d+)$/);
+    const port = m ? m[1] : v;
+    const r = await api.save_api_port(port);
+    if (r && r.ok) {
+      showToast(t('apiPortSavedToast', { p: r.configured_port }));
+      const hint = document.getElementById('apiStatusHint');
+      if (hint) hint.textContent = t('apiPortSaved');
+    } else {
+      showToast('❌ ' + ((r && msg(r.message)) || t('saveFailed')), 'err');
+    }
+  }
+  async function clearKey() {
+    const api = getApi();
+    if (!api) return;
+    const r = await api.save_api_key('');
+    if (r && r.ok) {
+      showToast(t('keyCleared'));
+      closeSettings();
+      refreshKeyStatus();
+    }
+  }
+
+  // ── 学习教练 ──────────────────────────────────────────────
+  let coachState = { profile: null, path: null, quiz: null };
+  const coachEsc = value => String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  function coachScopeBookId() {
+    return currentScope && currentScope.type === 'book' ? currentScope.id : null;
+  }
+  function coachStatusLabel(status) {
+    return ({
+      needs_review: t('coachNeedsReview'), learning: t('coachLearning'),
+      strong: t('coachStrong'), unassessed: t('coachUnassessed'),
+    })[status] || status;
+  }
+  function coachRoleLabel(role) {
+    return ({
+      overview: t('coachRoleOverview'), review: t('coachRoleReview'),
+      target: t('coachRoleTarget'), quiz: t('coachRoleQuiz'), next: t('coachRoleNext'),
+    })[role] || '·';
+  }
+  function coachReasonLabel(reason) {
+    if (reason === 'parent_overview') return t('coachReasonParent');
+    if (reason === 'previous_sibling_review') return t('coachReasonPrevious');
+    if (reason === 'practice_target') return t('coachReasonPractice');
+    if (reason === 'next_sibling_preview') return t('coachReasonNext');
+    if (String(reason || '').startsWith('target_')) return t('coachReasonTarget');
+    return reason || '';
+  }
+  function coachPercent(value) {
+    return value == null ? '—' : Math.round(Number(value) * 100) + '%';
+  }
+
+  async function openLearningCoach() {
+    const mask = document.getElementById('learningCoachMask');
+    mask.classList.add('show');
+    if (window.innerWidth <= 560) toggleSidebar(false);
+    document.getElementById('coachSummary').innerHTML = `<div class="coach-empty">${t('coachLoading')}</div>`;
+    document.getElementById('coachPath').innerHTML = '';
+    document.getElementById('coachProfile').innerHTML = '';
+    document.getElementById('coachQuiz').innerHTML = '';
+    await loadLearningCoach();
+  }
+  function closeLearningCoach() {
+    document.getElementById('learningCoachMask').classList.remove('show');
+  }
+  async function loadLearningCoach() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    const bookId = coachScopeBookId();
+    try {
+      const [profile, path, active] = await Promise.all([
+        api.get_learning_profile(bookId),
+        api.get_learning_path(bookId),
+        api.get_active_quiz(),
+      ]);
+      coachState.profile = profile;
+      coachState.path = path;
+      coachState.quiz = active && active.quiz ? active.quiz : null;
+      renderLearningCoach();
+    } catch (e) {
+      document.getElementById('coachSummary').innerHTML = `<div class="coach-empty">${coachEsc(e.message || t('opFailed'))}</div>`;
+    }
+  }
+  function renderLearningCoach() {
+    renderCoachSummary();
+    renderCoachPath();
+    renderCoachProfile();
+    renderCoachQuiz();
+  }
+  function renderCoachSummary() {
+    const s = (coachState.profile && coachState.profile.summary) || {};
+    const stats = [
+      [s.concept_count || 0, t('coachConcepts')],
+      [s.needs_review_count || 0, t('coachNeedsReview')],
+      [s.learning_count || 0, t('coachLearning')],
+      [s.strong_count || 0, t('coachStrong')],
+      [s.unassessed_count || 0, t('coachUnassessed')],
+    ];
+    document.getElementById('coachSummary').innerHTML = stats.map(x =>
+      `<div class="coach-stat"><b>${x[0]}</b><span>${coachEsc(x[1])}</span></div>`
+    ).join('');
+  }
+  function renderCoachPath() {
+    const box = document.getElementById('coachPath');
+    const items = (coachState.path && coachState.path.items) || [];
+    if (!items.length) { box.innerHTML = `<div class="coach-empty">${t('coachNoPath')}</div>`; return; }
+    box.innerHTML = items.map(item => {
+      const done = item.status === 'completed';
+      let action = done
+        ? `<span class="coach-status strong">✓</span>`
+        : item.role === 'quiz'
+          ? `<button class="coach-action primary" onclick="generateCoachQuiz('${item.concept_key}')">${t('coachGenerateQuiz')}</button>`
+          : `<button class="coach-action" onclick="completeCoachPlanItem(${Number(item.item_id)})">${t('coachComplete')}</button>`;
+      return `<div class="coach-row">
+        <span class="coach-role">${coachEsc(coachRoleLabel(item.role))}</span>
+        <div class="coach-row-main"><div class="coach-row-title">${coachEsc(item.title)}</div>
+          <div class="coach-row-meta">${coachEsc(coachReasonLabel(item.reason))}</div></div>${action}
+      </div>`;
+    }).join('');
+  }
+  function renderCoachProfile() {
+    const box = document.getElementById('coachProfile');
+    const concepts = (coachState.profile && coachState.profile.concepts) || [];
+    if (!concepts.length) { box.innerHTML = `<div class="coach-empty">${t('coachEmpty')}</div>`; return; }
+    box.innerHTML = concepts.slice(0, 12).map(item => {
+      const meta = [
+        t('coachAttention', { n: item.attention_count || 0 }),
+        t('coachAttempts', { n: item.attempts || 0 }),
+        t('coachMastery', { n: coachPercent(item.mastery) }),
+        t('coachConfidence', { n: coachPercent(item.confidence) }),
+      ].join(' · ');
+      return `<div class="coach-row"><div class="coach-row-main">
+        <div class="coach-row-title">${coachEsc(item.section)}</div>
+        <div class="coach-row-meta">${coachEsc(meta)}</div></div>
+        <span class="coach-status ${coachEsc(item.status)}">${coachEsc(coachStatusLabel(item.status))}</span>
+        <button class="coach-action" onclick="generateCoachQuiz('${item.concept_key}')">${t('coachGenerateQuiz')}</button>
+      </div>`;
+    }).join('');
+  }
+  function renderCoachQuiz() {
+    const box = document.getElementById('coachQuiz');
+    const q = coachState.quiz;
+    if (!q) { box.innerHTML = `<div class="coach-empty">${t('coachNoQuiz')}</div>`; return; }
+    let html = `<div class="coach-question">${coachEsc(q.question || '')}</div>`;
+    if (q.state !== 'complete') {
+      html += `<div class="coach-options">` + Object.entries(q.options || {}).map(([letter, text]) =>
+        `<label class="coach-option"><input type="radio" name="coachAnswer" value="${letter}">
+          <b>${letter}</b><span>${coachEsc(text)}</span></label>`
+      ).join('') + `</div>`;
+      if (q.hint) html += `<div class="coach-hint"><b>${t('coachHint')}</b> · ${coachEsc(q.hint)}</div>`;
+      html += `<div style="margin-top:10px"><button class="coach-action primary" onclick="submitCoachQuiz()">${t('coachSubmit')}</button></div>`;
+    } else {
+      html += `<div class="coach-result"><b>${q.correct ? '✓ ' + t('coachCorrect') : '✗ ' + t('coachWrong')}</b><br>
+        ${coachEsc(t('coachAnswer', { answer: q.answer }))}<div style="margin-top:7px">${mdToHtml(q.explanation || '')}</div>`;
+      (q.references || []).forEach(ref => {
+        html += `<div class="coach-ref" onclick="viewResult(${Number(ref.book_id)}, ${Number(ref.chunk_id)}, ${Number(ref.pdf_page)})">📖 ${coachEsc(ref.book)} · p.${Number(ref.page)} · ${coachEsc(ref.section || '')}</div>`;
+      });
+      html += `</div>`;
+    }
+    box.innerHTML = html;
+  }
+  async function generateCoachQuiz(conceptKey) {
+    const api = getApi();
+    if (!api) return;
+    document.getElementById('coachQuiz').innerHTML = `<div class="coach-empty">${t('coachGenerating')}</div>`;
+    try {
+      const result = await api.generate_learning_quiz(conceptKey, lang);
+      if (!result || !result.ok) {
+        showToast(msg((result && result.message) || t('opFailed')), 'err');
+        if (result && result.reason === 'no_key') openSettings();
+        renderCoachQuiz();
+        return;
+      }
+      coachState.quiz = { ...result, state: 'question', attempt_count: 0, hint_count: 0 };
+      renderCoachQuiz();
+    } catch (e) { showToast(e.message || t('opFailed'), 'err'); renderCoachQuiz(); }
+  }
+  async function submitCoachQuiz() {
+    const api = getApi();
+    const chosen = document.querySelector('input[name="coachAnswer"]:checked');
+    if (!chosen) { showToast(t('coachChoose'), 'err'); return; }
+    try {
+      const result = await api.submit_learning_quiz(coachState.quiz.quiz_id, chosen.value);
+      if (!result || !result.ok) { showToast(msg((result && result.message) || t('opFailed')), 'err'); return; }
+      coachState.quiz = { ...coachState.quiz, ...result };
+      renderCoachQuiz();
+      if (result.state === 'complete') await refreshCoachProfileAndPath();
+    } catch (e) { showToast(e.message || t('opFailed'), 'err'); }
+  }
+  async function refreshCoachProfileAndPath() {
+    const api = getApi();
+    const bookId = coachScopeBookId();
+    const [profile, path] = await Promise.all([
+      api.get_learning_profile(bookId), api.get_learning_path(bookId),
+    ]);
+    coachState.profile = profile; coachState.path = path;
+    renderCoachSummary(); renderCoachPath(); renderCoachProfile();
+  }
+  async function completeCoachPlanItem(itemId) {
+    const api = getApi();
+    try {
+      const result = await api.complete_plan_item(itemId);
+      if (!result || !result.ok) { showToast(msg((result && result.message) || t('opFailed')), 'err'); return; }
+      await refreshCoachProfileAndPath();
+    } catch (e) { showToast(e.message || t('opFailed'), 'err'); }
+  }
+
+  // ── 轻量 markdown 渲染（离线本地，不引外部库）───────────────
+
+  // ── AI 总结 ────────────────────────────────────────────────
+  async function aiSummary() {
+    const api = getApi();
+    if (!api) { showToast(t('serviceNotReady'), 'err'); return; }
+    const btn = document.getElementById('btnAi');
+    const body = document.getElementById('aiBody');
+    const q = document.getElementById('q').value.trim();
+    if (!q) { showToast(t('inputPlaceholder'), 'err'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = t('aiGenerating'); }
+    if (body) body.innerHTML = `<span class="ai-placeholder">${t('aiReading')}</span>`;
+    try {
+      const qtype = (document.getElementById('qtype') || {}).value || 'knowledge';
+      const r = await api.answer(q, 6, currentScope, qtype, lang);
+      if (!r || !r.ok) {
+        if (r && r.reason === 'no_key') {
+          if (body) body.innerHTML = `<span class="ai-placeholder">${msg(r.message)}</span>`;
+          openSettings();
+        } else {
+          if (body) body.innerHTML = `<span class="ai-placeholder">${r ? msg(r.message) : t('saveFailed')}</span>`;
+        }
+        return;
+      }
+      const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      // 把答案文本里的 [n] / [n][m] 引用序号替换成内联引用徽章（点击跳原书页码）。
+      // 引用编号全链路 1-based（后端证据块 [1]...[n]）→ refs[n-1]
+      const inlineRefs = (html, refs) => {
+        if (!refs || !refs.length) return html;
+        return html.replace(/\[(\d+)\](?:\[(\d+)\])?/g, (m, a, b) => {
+          const ids = [parseInt(a, 10) - 1];
+          if (b !== undefined) ids.push(parseInt(b, 10) - 1);
+          const valid = ids.filter(i => i >= 0 && i < refs.length && refs[i]);
+          if (!valid.length) return m;
+          const x = refs[valid[0]];
+          const pages = valid.map(i => refs[i].page).join(' / ');
+          const title = `《${x.book}》 p.${pages}` + (x.section ? ` · ${x.section}` : '');
+          const dataAttr = (x.book_id && x.pdf_page)
+            ? ` data-bid="${x.book_id}" data-cid="${x.chunk_id || ''}" data-pp="${x.pdf_page}"` : '';
+          const clickable = (x.book_id && x.pdf_page) ? ' clickable' : '';
+          return `<span class="ai-inline-ref${clickable}"${dataAttr} title="${esc(title)}">📖 p.${pages}</span>`;
+        });
+      };
+      if (body) {
+        let html = '';
+        if (r.mode === 'question' && r.options) {
+          // 题目模式：答案置顶 → 逐选项（判断徽章 + 解释 + 该选项的教材位置引用）
+          if (r.conclusion) html += `<div class="ai-answer">${esc(r.conclusion)}</div>`;
+          const qTag = r.multi ? ` <span class="ai-pickwrong">${lang === 'en' ? '(multiple choice)' : '（多选题）'}</span>`
+          : (r.pick_wrong ? ` <span class="ai-pickwrong">${lang === 'en' ? '(select the wrong option)' : '（选错误项）'}</span>` : '');
+        html += `<div class="ai-stem">${esc(r.stem || '')}${qTag}</div>`;
+          r.options.forEach(o => {
+            const v = (o.verdict || '');
+            // 按后端归一化的 verdict_code 判定徽章（不依赖中文字符，英文模式同样正确）
+            const code = (o.verdict_code || '');
+            const bad = code === 'wrong' || code === 'uncovered';
+            const cls = code === 'uncovered' ? 'warn' : (bad ? 'wrong' : 'right');
+            const mark = code === 'uncovered' ? '⚠' : (bad ? '✗' : '✓');
+            let optHtml = `<div class="ai-option ai-opt-${cls}">`;
+            optHtml += `<div class="ai-opt-head"><span class="ai-opt-letter">${esc(o.letter)}</span>` +
+                       `<span class="ai-opt-text">${esc(o.text)}</span>` +
+                       `<span class="ai-opt-verdict">${mark} ${esc(v)}</span></div>`;
+            optHtml += `<div class="ai-opt-explain">${inlineRefs(mdToHtml(o.explanation || ''), r.references || [])}</div>`;
+            if (o.refs && o.refs.length) {
+              optHtml += `<div class="ai-opt-refs">`;
+              o.refs.forEach(x => {
+                const clickable = x.book_id && x.pdf_page ? ' ai-ref-clickable' : '';
+                const dataAttr = x.book_id && x.pdf_page
+                  ? ` data-bid="${x.book_id}" data-cid="${x.chunk_id || ''}" data-pp="${x.pdf_page}"` : '';
+                optHtml += `<div class="ai-ref-item ai-opt-ref${clickable}"${dataAttr}>` +
+                  `<b>《${esc(x.book)}》p.${x.page}</b>` +
+                  (x.section ? `<span class="ai-ref-sec"> · ${esc(x.section)}</span>` : '') +
+                  `</div>`;
+              });
+              optHtml += `</div>`;
+            }
+            optHtml += `</div>`;
+            html += optHtml;
+          });
+          if (r.uncovered) html += `<div class="ai-uncovered">📕 ${esc(r.uncovered)}</div>`;
+        } else {
+          // 普通模式：教材部分内联引用徽章 → 未覆盖声明 → AI 补充
+          if (r.conclusion) html += inlineRefs(mdToHtml(r.conclusion), r.references || []);
+          if (r.uncovered) html += `<div class="ai-uncovered">📕 ${esc(r.uncovered)}</div>`;
+          if (r.supplement) html += `<div class="ai-supplement">${t('supplementLabel')}</div>${mdToHtml(r.supplement)}`;
+        }
+        if (!html) html = `<span class="ai-placeholder">${t('saveFailed')}</span>`;
+        body.innerHTML = html;
+        // 内联引用徽章点击 → 打开 PDF 定位到对应页
+        setTimeout(() => {
+          body.querySelectorAll('.ai-inline-ref[data-bid]').forEach(el => {
+            el.title = lang === 'en' ? 'Open PDF at this page' : '打开 PDF 定位到这一页';
+            el.onclick = () => viewResult(
+              parseInt(el.dataset.bid, 10), el.dataset.cid || null,
+              parseInt(el.dataset.pp, 10));
+          });
+          body.querySelectorAll('.ai-opt-ref[data-bid]').forEach(el => {
+            el.title = lang === 'en' ? 'Open PDF at this page' : '打开 PDF 定位到这一页';
+            el.onclick = () => viewResult(
+              parseInt(el.dataset.bid, 10), el.dataset.cid || null,
+              parseInt(el.dataset.pp, 10));
+          });
+        }, 0);
+      }
+    } catch (e) {
+      if (body) body.innerHTML = '<span class="ai-placeholder">' + t('saveFailed') + '</span>';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = t('aiBtn'); }
+    }
+  }
+</script>
+</body>
+</html>

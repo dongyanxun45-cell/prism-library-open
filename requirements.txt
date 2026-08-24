@@ -1,0 +1,8 @@
+# Runtime dependencies for PRISM LIBRARY v0.2.0-beta.1
+httpx==0.28.1
+mcp==2.0.0
+Pillow==12.3.0
+numpy==2.5.2
+pypdfium2==5.12.1
+pywebview==6.2.1
+jieba==0.42.1

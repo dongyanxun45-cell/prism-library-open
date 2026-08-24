@@ -1,0 +1,78 @@
+{
+  "k": 40,
+  "noise_rank": 5,
+  "noise_threshold": 0.30,
+  "db": "~/.shusou/private_library.sqlite3",
+  "cases": [
+    {
+      "id": "form-morphology",
+      "group": "近义词辨析",
+      "query": "细菌的形态",
+      "must_hit": ["球菌", "杆菌", "螺形菌"],
+      "must_not_hit": ["细胞壁", "细胞膜", "染色法", "显微镜观察法"]
+    },
+    {
+      "id": "form-structure",
+      "group": "近义词辨析",
+      "query": "细菌的结构",
+      "must_hit": ["细胞壁", "细胞膜", "细胞质", "核质", "荚膜", "鞭毛", "菌毛", "芽胞"],
+      "must_not_hit": ["球菌", "杆菌", "螺形菌"]
+    },
+    {
+      "id": "concept-cellwall",
+      "group": "具体概念",
+      "query": "细菌的细胞壁",
+      "must_hit": ["细胞壁"],
+      "must_not_hit": ["荚膜", "芽胞", "鞭毛"]
+    },
+    {
+      "id": "concept-spore",
+      "group": "具体概念",
+      "query": "细菌的芽胞",
+      "must_hit": ["芽胞"],
+      "must_not_hit": ["细胞壁", "荚膜", "鞭毛"]
+    },
+    {
+      "id": "concept-capsule",
+      "group": "具体概念",
+      "query": "细菌的荚膜",
+      "must_hit": ["荚膜"],
+      "must_not_hit": ["细胞壁", "芽胞"]
+    },
+    {
+      "id": "concept-flagellum",
+      "group": "具体概念",
+      "query": "细菌的鞭毛",
+      "must_hit": ["鞭毛"],
+      "must_not_hit": ["菌毛", "荚膜"]
+    },
+    {
+      "id": "concept-metabolism",
+      "group": "具体概念",
+      "query": "细菌的新陈代谢",
+      "must_hit": ["能量代谢", "代谢产物"],
+      "must_not_hit": ["营养物质", "培养基"]
+    },
+    {
+      "id": "concept-gram",
+      "group": "具体概念",
+      "query": "革兰染色",
+      "must_hit": ["染色法"],
+      "must_not_hit": ["能量代谢", "营养物质"]
+    },
+    {
+      "id": "section-morphology",
+      "group": "节标题整节召回",
+      "query": "细菌的大小与形态",
+      "must_hit": ["球菌", "杆菌", "螺形菌"],
+      "must_not_hit": ["细胞壁", "染色法"]
+    },
+    {
+      "id": "combo-morph-struct",
+      "group": "组合查询",
+      "query": "细菌的形态与结构",
+      "must_hit": ["球菌", "杆菌", "螺形菌", "细胞壁"],
+      "must_not_hit": ["染色法", "营养物质"]
+    }
+  ]
+}

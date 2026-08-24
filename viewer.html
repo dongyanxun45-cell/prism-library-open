@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>棱镜书库 · 阅读器</title>
+<style>
+  /* ══ 阅读器 · 后现代棱镜（与主界面同源：黑白高对比 + 彩虹点缀） ══ */
+  :root {
+    --bg: #050505; --panel: rgba(20, 20, 20, .85); --panel-solid: #141414;
+    --text: #f2f2ee; --muted: #8f8f8a;
+    --line: rgba(255, 255, 255, .12); --line-strong: rgba(255, 255, 255, .34);
+    --gold: #ffffff; --gold-bright: #ffffff; --gold-deep: #8a8a8a;
+    --gold-soft: rgba(255, 255, 255, .08);
+    --err: #de8a7e;
+    --pdf-bg: #0a0a0a;
+    --paper-bg: #171717;
+    --paper-text: #e8e8e4;
+    --mark-hl: rgba(255, 205, 90, .35);
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+    --shadow-float: inset 0 1px 0 rgba(255, 255, 255, .06), 0 16px 40px rgba(0, 0, 0, .5);
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f6f4; --panel: rgba(255, 255, 255, .9); --panel-solid: #ffffff;
+    --text: #1a1a18; --muted: #767672;
+    --line: rgba(0, 0, 0, .12); --line-strong: rgba(0, 0, 0, .3);
+    --gold: #111111; --gold-bright: #000000; --gold-deep: #555555;
+    --gold-soft: rgba(0, 0, 0, .05);
+    --err: #b33a3a;
+    --pdf-bg: #4a4a46;
+    --paper-bg: #ffffff;
+    --paper-text: #3a3a36;
+    --mark-hl: rgba(255, 205, 90, .45);
+    --shadow-float: inset 0 1px 0 rgba(255, 255, 255, .95), 0 16px 40px rgba(30, 30, 30, .16);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; font-optical-sizing: auto; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(212, 174, 98, .14); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(212, 174, 98, .3); }
+  :root[data-theme="light"] ::-webkit-scrollbar-thumb { background-color: rgba(143, 98, 39, .18); }
+  :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background-color: rgba(143, 98, 39, .34); }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 10px 20px;
+    background: var(--panel);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    border-bottom: 1px solid var(--line); flex-shrink: 0;
+  }
+  header h1 { font-size: 15px; font-weight: 700; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gold-bright); }
+  header .meta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+  .tab {
+    padding: 5px 14px; border-radius: 7px; font-size: 12.5px; cursor: pointer;
+    background: transparent; color: var(--muted); border: none; font-weight: 600;
+    transition: color .15s ease, background .15s ease, transform .13s var(--ease-out);
+  }
+  .tab:hover { color: var(--gold-bright); }
+  .tab:active { transform: scale(.97); transition-duration: .08s; }
+  .tab.active {
+    background: var(--panel-solid); color: var(--gold-bright);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+    position: relative;
+  }
+  .tab.active::after {
+    content: ''; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #ff8a7a, #ffb35c, #ffe08a, #7fd8a4, #7cc0f8, #c0a6ff);
+    opacity: .85;
+  }
+  main { flex: 1; display: flex; min-height: 0; }
+  #pdfPane { flex: 1; display: none; flex-direction: column; min-width: 0; }
+  #pdfPane.show { display: flex; }
+  #mdPane { flex: 1; display: none; flex-direction: column; min-width: 0; }
+  #mdPane.show { display: flex; }
+  main.pdf #pdfPane { display: flex; flex: 1; border-right: 1px solid var(--line); }
+  main.md #mdPane { display: flex; flex: 1; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; padding: 7px 14px;
+    background: var(--panel);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--muted); flex-shrink: 0;
+  }
+  .toolbar button {
+    padding: 4px 12px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    background: var(--gold-soft); color: var(--gold-bright); border: 1px solid var(--line); font-weight: 600;
+    transition: border-color .15s ease, filter .15s ease, transform .13s var(--ease-out);
+  }
+  .toolbar button:hover { border-color: var(--line-strong); filter: brightness(1.15); }
+  .toolbar button:active { transform: scale(.96); transition-duration: .08s; }
+  .toolbar input {
+    width: 56px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px;
+    font-size: 12px; text-align: center; outline: none; background: rgba(8, 8, 6, .55); color: var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: border-color .15s ease, box-shadow .18s ease;
+  }
+  .toolbar input:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px var(--gold-soft); }
+  .toolbar .zoom { display: flex; align-items: center; gap: 2px; }
+  .toolbar .zoom button { padding: 4px 8px; font-size: 12px; min-width: 26px; }
+  .toolbar .zoom .zval { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+  .toolbar .spacer { flex: 1; }
+  .toolbar .cur-sec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; font-size: 11.5px; }
+
+  /* ── PDF.js 连续滚动 ── */
+  #pdfBody {
+    flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center;
+    background:
+      radial-gradient(700px 380px at 50% 0%, rgba(205, 153, 65, .05), transparent 65%),
+      var(--pdf-bg);
+    padding: 18px; gap: 22px;
+  }
+  .pdf-page {
+    background: var(--page-bg, #efece6); box-shadow: 0 4px 24px rgba(0, 0, 0, .35);
+    border-radius: 2px; flex-shrink: 0; position: relative; line-height: 0;
+  }
+  :root[data-theme="dark"] .pdf-page { --page-bg: #2e2b23; }
+  .pdf-page canvas { width: 100%; display: block; border-radius: 2px; }
+  .pdf-page .text-layer {
+    position: absolute; inset: 0; overflow: hidden; line-height: 1;
+  }
+  .pdf-page .text-layer span {
+    position: absolute; color: transparent; white-space: pre; cursor: text;
+    transform-origin: 0 0; user-select: text; -webkit-user-select: text;
+  }
+  .pdf-page .text-layer span.marked-hl { background: var(--mark-hl); border-radius: 2px; }
+  .pdf-page .text-layer span.marked-ul { border-bottom: 2px solid var(--gold); }
+  .pdf-page .text-layer span.sel { background: rgba(120, 170, 255, .4); }
+  .annot-layer { position: absolute; inset: 0; pointer-events: none; }
+  .annot-rect { position: absolute; border-radius: 2px; }
+  .annot-rect.hl { background: var(--mark-hl); }
+  .annot-rect.ul { border-bottom: 2px solid var(--gold); }
+  #pdfBody .pdf-empty { color: var(--muted); font-size: 14px; padding: 60px; text-align: center; line-height: 2; }
+
+  /* ── Markdown 页流 ── */
+  .md-wrap { flex: 1; display: flex; min-height: 0; }
+  .side {
+    width: 220px; flex-shrink: 0; overflow-y: auto;
+    background: var(--panel);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    border-right: 1px solid var(--line); padding: 10px;
+  }
+  .side .sec {
+    padding: 7px 9px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    color: var(--text); margin-bottom: 2px; line-height: 1.45; word-break: break-all;
+    transition: background-color .12s ease;
+  }
+  .side .sec:hover { background: var(--gold-soft); }
+  .side .sec.active { background: var(--gold-soft); box-shadow: inset 2px 0 0 var(--gold); font-weight: 600; color: var(--gold-bright); }
+  #mdContent { flex: 1; overflow-y: auto; padding: 24px 30px; background: var(--bg); }
+  .paper {
+    background: var(--paper-bg); border-radius: 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 238, 195, .04), 0 2px 14px rgba(0, 0, 0, .3);
+    padding: 26px 36px 30px; margin: 0 auto 26px; border: 1px solid var(--line);
+    max-width: 860px;
+  }
+  .paper .page-head {
+    display: inline-block; font-size: 12px; font-weight: 700; color: var(--gold-bright);
+    background: var(--gold-soft); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; margin-bottom: 16px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+  .paper .md {
+    font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    font-size: 15px; line-height: 2; color: var(--paper-text);
+  }
+  .paper .md p { margin: 6px 0; text-align: justify; }
+  .paper .md h1, .paper .md h2, .paper .md h3 {
+    font-family: -apple-system, "PingFang SC", sans-serif; margin: 16px 0 8px; line-height: 1.5;
+  }
+  .paper .md h1 { font-size: 18px; }
+  .paper .md h2 { font-size: 16px; padding-left: 10px; border-left: 3px solid var(--gold); }
+  .paper .md h3 { font-size: 15px; color: var(--gold-bright); }
+  .paper .md strong { color: var(--gold-bright); }
+  .paper .md table { border-collapse: collapse; margin: 10px 0; font-size: 12.5px; width: 100%; font-family: -apple-system, "PingFang SC", sans-serif; }
+  .paper .md th { background: var(--gold-soft); color: var(--gold-bright); }
+  .paper .md th, .paper .md td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; }
+  .paper .md tbody tr:nth-child(even) { background: rgba(212, 174, 98, .04); }
+  .paper .md ul, .paper .md ol { padding-left: 24px; margin: 6px 0; }
+  .paper .md li { margin: 3px 0; }
+  .paper .md code { background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 13px; color: var(--paper-text); }
+  .paper .md blockquote {
+    border-left: 3px solid var(--gold); background: var(--gold-soft);
+    padding: 8px 14px; margin: 10px 0; border-radius: 0 8px 8px 0; color: var(--muted);
+  }
+  .paper.hl { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; font-size: 14px; line-height: 2; }
+  #toast {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+    padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 500;
+    background: var(--panel-solid); color: var(--ok, #7fbd94);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-float);
+    z-index: 100;
+    visibility: hidden; opacity: 0;
+    transition: opacity .22s ease-out, visibility 0s .22s;
+  }
+  #toast.show { visibility: visible; opacity: 1; transition: opacity .22s ease-out, visibility 0s; }
+
+  /* 标注工具栏 */
+  .annot-bar {
+    position: fixed; z-index: 300; display: none; align-items: center; gap: 4px;
+    background: rgba(24, 22, 17, .94);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px;
+    box-shadow: var(--shadow-float);
+    animation: annotIn .14s var(--ease-out);
+  }
+  @keyframes annotIn { from { transform: scale(.96) translateY(2px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+  .annot-bar.show { display: flex; }
+  .annot-bar button {
+    padding: 5px 12px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    background: transparent; color: var(--text); border: none; font-weight: 600;
+    transition: background .12s ease, color .12s ease, transform .13s var(--ease-out);
+  }
+  .annot-bar button:hover { background: var(--gold-soft); color: var(--gold-bright); }
+  .annot-bar button:active { transform: scale(.96); transition-duration: .08s; }
+  .annot-bar .sep { width: 1px; height: 16px; background: var(--line-strong); }
+
+  /* ── 手机 / 小屏适配（Web 版） ── */
+  @media (max-width: 820px) {
+    body { overflow: hidden; }
+    .toolbar { flex-wrap: wrap; gap: 6px; padding: 6px 10px; font-size: 11px; }
+    .toolbar button { padding: 6px 10px; }
+    .toolbar input { width: 48px; }
+    .side { width: 110px; min-width: 110px; }
+    .annot-bar { flex-wrap: wrap; }
+    #bookTitle { font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .annot-bar { animation: none; }
+    .tab, .toolbar button, .annot-bar button { transition: none; }
+  }
+
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="bookTitle">…</h1>
+    <span class="meta" id="bookMeta"></span>
+    <div class="tabs">
+      <button class="tab active" id="tabPdf" onclick="switchMode('pdf')">PDF</button>
+      <button class="tab" id="tabMd" onclick="switchMode('md')">Markdown</button>
+    </div>
+  </header>
+  <main id="main" class="pdf">
+    <div id="pdfPane">
+      <div class="toolbar">
+        <button id="btnPrev" onclick="pdfPrev()">◀</button>
+        <input id="pdfPageInput" value="1" onchange="pdfGoto(this.value)">
+        <span id="pdfTotal">/ 0</span>
+        <button id="btnNext" onclick="pdfNext()">▶</button>
+        <span class="spacer"></span>
+        <div class="zoom">
+          <button onclick="pdfSetZoom(pdfZoom - 0.2)">−</button>
+          <span class="zval" id="pdfZoomVal">100%</span>
+          <button onclick="pdfSetZoom(pdfZoom + 0.2)">＋</button>
+          <button onclick="pdfSetZoom(1)">100%</button>
+        </div>
+        <button onclick="openPdfWindow()">↗ Open</button>
+      </div>
+      <div id="pdfBody"><div class="pdf-empty">…</div></div>
+    </div>
+    <div id="mdPane">
+      <div class="toolbar">
+        <button id="mdPrev" onclick="mdPrev()">◀</button>
+        <input id="mdPageInput" value="1" onchange="mdGoto(this.value)">
+        <span id="mdTotal">/ 0</span>
+        <button id="mdNext" onclick="mdNext()">▶</button>
+        <span class="cur-sec" id="mdCurSec"></span>
+      </div>
+      <div class="md-wrap">
+        <div class="side" id="secList"></div>
+        <div id="mdContent"><div class="empty">← Select a section</div></div>
+      </div>
+    </div>
+  </main>
+  <div id="toast"></div>
+
+  <!-- 标注工具栏 -->
+  <div class="annot-bar" id="annotBar">
+    <button onclick="annotApply('hl')">🖍 荧光笔</button>
+    <span class="sep"></span>
+    <button onclick="annotApply('ul')">U 下划线</button>
+  </div>
+  <!-- PDF.js（UMD，本地文件加载无 CORS 限制） -->
+  <script src="pdfjs/pdf.min.js"></script>
+  <script>
+  // Web 版：非 file:// 时加载 HTTP 桥接层
+  if (location.protocol !== 'file:') {
+    document.write('<script src="/web_bridge.js"><\/script>');
+  }
+</script>
+<script src="renderer.js"></script>
+<script>
+  // 与主界面共享主题偏好；仅改变查看器外壳，不处理 PDF 画布颜色
+  try {
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('shushou_theme') !== 'light' ? 'dark' : 'light');
+  } catch (_) {}
+  // 全局错误可见
+  window.onerror = function (msg, src, line) {
+    try {
+      const box = document.getElementById('mdContent') || document.body;
+      box.innerHTML = '<div class="empty" style="color:#c0392b;font-weight:600">JS Error: ' + msg + ' @' + line + '</div>';
+    } catch (e) { /* ignore */ }
+  };
+  const T = {
+    zh: { noPdf: 'PDF 存档不存在（重新添加该书即可保存原始 PDF）',
+          secEmpty: '← 选择章节，或向下滚动阅读', loading: '加载中…', noText: '该页没有可提取的文字',
+          noBook: '未选择书本', pdfTab: 'PDF', mdTab: 'Markdown', splitTab: '⇄ 分栏', fail: '失败',
+          jumped: '已跳转', endOfBook: '— 已到书末 —', emptyPage: '(空白页)', pdfLoadFail: 'PDF 加载失败，请重试' },
+    en: { noPdf: 'PDF archive missing (re-add the book to save the original)',
+          secEmpty: '← Pick a section, or scroll down to read', loading: 'Loading…', noText: 'No text on this page',
+          noBook: 'No book selected', pdfTab: 'PDF', mdTab: 'Markdown', splitTab: '⇄ Split', fail: 'failed',
+          jumped: 'Jumped', endOfBook: '— End of book —', emptyPage: '(blank page)', pdfLoadFail: 'PDF failed to load, retry' },
+  };
+  let lang = localStorage.getItem('shushou_lang') || 'zh';
+  const t = (k, v) => { let s = (T[lang] && T[lang][k]) || T.zh[k] || k; if (v) for (const x in v) s = s.replaceAll('{' + x + '}', v[x]); return s; };
+  function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2000); }
+
+  let mode = localStorage.getItem('shushou_viewer_mode') || 'split';
+  function switchMode(m) {
+    m = (m === 'md') ? 'md' : 'pdf';
+    mode = m;
+    localStorage.setItem('shushou_viewer_mode', m);
+    document.getElementById('tabPdf').classList.toggle('active', m === 'pdf');
+    document.getElementById('tabMd').classList.toggle('active', m === 'md');
+    document.getElementById('main').className = m;
+    document.getElementById('pdfPane').classList.toggle('show', m !== 'md');
+    document.getElementById('mdPane').classList.toggle('show', m !== 'pdf');
+  }
+
+  // ══════════════ PDF.js 引擎（canvas 渲染 + 原生文字层） ══════════════
+  let pdfjsLib = null;
+  function loadPdfJs() {
+    if (pdfjsLib) return Promise.resolve(pdfjsLib);
+    return new Promise((resolve) => {
+      const check = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.js';
+          pdfjsLib = window.pdfjsLib;
+          resolve(pdfjsLib);
+        } else {
+          setTimeout(check, 50);
+        }
+      };
+      check();
+    });
+  }
+  let pdfDoc = null, pdfTotal = 0, pdfCurrent = 1, pdfZoom = 1;
+  let renderedPages = new Set();      // 已渲染页
+  let pdfRendering = false;
+
+  function pdfSetZoom(z) {
+    pdfZoom = Math.max(0.4, Math.min(2.5, Math.round(z * 10) / 10));
+    const val = document.getElementById('pdfZoomVal');
+    if (val) val.textContent = Math.round(pdfZoom * 100) + '%';
+    // 缩放：清空所有渲染，重渲染可视页
+    if (pdfDoc) {
+      renderedPages.clear();
+      document.querySelectorAll('#pdfBody .pdf-page canvas').forEach(c => { c.width = 0; c.height = 0; });
+      document.querySelectorAll('#pdfBody .text-layer').forEach(l => l.innerHTML = '');
+      scheduleRender();
+    }
+  }
+  async function pdfOpen() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || !window._bookId) return;
+    const lib = await loadPdfJs();
+    if (!lib) { document.getElementById('pdfBody').innerHTML = `<div class="pdf-empty">${t('pdfLoadFail')}</div>`; return; }
+    const url = window._apiUrl + '/api/pdf/' + window._bookId +
+      (window._apiToken ? '?token=' + encodeURIComponent(window._apiToken) : '');
+    try {
+      pdfDoc = await lib.getDocument(url).promise;
+      pdfTotal = pdfDoc.numPages;
+      const body = document.getElementById('pdfBody');
+      body.innerHTML = '';
+      // 预建页容器（懒渲染）：占位 div 给最小高度，避免未渲染页高度 0 导致滚动/二分定位错乱
+      for (let i = 1; i <= pdfTotal; i++) {
+        const div = document.createElement('div');
+        div.className = 'pdf-page';
+        div.dataset.page = i;
+        div.innerHTML = '<canvas></canvas><div class="text-layer"></div>';
+        div.style.minHeight = '1100px';
+        body.appendChild(div);
+      }
+      document.getElementById('pdfTotal').textContent = '/ ' + pdfTotal;
+      pdfCurrent = Math.min(window._startPage || 1, pdfTotal);
+      document.getElementById('pdfPageInput').value = pdfCurrent;
+      scheduleRender();
+      // 跳转到目标页：先渲染目标页（占位 div 高度为 0 时 scrollIntoView 会错位），再滚动
+      if (window._startPage && window._startPage > 1) {
+        const n = Math.min(window._startPage, pdfTotal);
+        pdfCurrent = n;
+        document.getElementById('pdfPageInput').value = n;
+        body.scrollTop = 0;
+        renderPage(n).then(() => {
+          const target = body.querySelector(`[data-page="${n}"]`);
+          if (target) target.scrollIntoView({ block: 'start' });
+          scheduleRender();
+        }).catch(() => {
+          scheduleRender();
+        });
+      }
+    } catch (e) {
+      console.error('pdf open error', e);
+      document.getElementById('pdfBody').innerHTML = `<div class="pdf-empty">${t('pdfLoadFail')}</div>`;
+    }
+  }
+  // 渲染可视页（含文字层 + 恢复标注）
+  async function renderPage(n) {
+    if (!pdfDoc || renderedPages.has(n)) return;
+    const div = document.querySelector(`#pdfBody .pdf-page[data-page="${n}"]`);
+    if (!div || !div.isConnected) return;
+    renderedPages.add(n);
+    try {
+      // 预热相邻页（提前触发 PDF.js 内部页解码，滚动到时不卡）
+      if (pdfDoc.getPage) {
+        if (n > 1) pdfDoc.getPage(n - 1).catch(() => {});
+        if (n < pdfTotal) pdfDoc.getPage(n + 1).catch(() => {});
+      }
+      const page = await pdfDoc.getPage(n);
+      // 渲染分辨率：1.3x 基础（够 Retina 清晰，渲染快 ~40%）；缩放时按比例
+      const scale = 1.3 * pdfZoom;
+      const viewport = page.getViewport({ scale });
+      const canvas = div.querySelector('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      // 页容器宽度 = 渲染分辨率（缩放时页面真实变大变小，文字层天然对齐）
+      div.style.width = viewport.width + 'px';
+      await page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport }).promise;
+      // 文字层
+      const textLayer = div.querySelector('.text-layer');
+      textLayer.innerHTML = '';
+      const textContent = await page.getTextContent();
+      if (textContent.items.length && pdfjsLib.renderTextLayer) {
+        pdfjsLib.renderTextLayer({
+          textContent: textContent,
+          container: textLayer,
+          viewport,
+          textDivs: [],
+        });
+      }
+      // 恢复几何标注层
+      applyPdfAnnotations(n, div);
+    } catch (e) {
+      renderedPages.delete(n);
+    }
+  }
+  let renderRaf = null;
+  function scheduleRender() {
+    if (renderRaf) return;
+    renderRaf = requestAnimationFrame(() => {
+      renderRaf = null;
+      if (!pdfDoc) return;
+      const body = document.getElementById('pdfBody');
+      const rect = body.getBoundingClientRect();
+      const children = body.children; // 预建顺序 = 页码顺序
+      const total = children.length;
+      if (!total) return;
+      // 二分查找可视区第一页（每个页 div 都是绝对顺序的，避免遍历全部 386 页）
+      let lo = 0, hi = total;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (children[mid].getBoundingClientRect().bottom > rect.top - 300) hi = mid;
+        else lo = mid + 1;
+      }
+      // 向后收集可视页（遇到超出下边界即停）
+      const visible = [];
+      for (let i = lo; i < total; i++) {
+        const pr = children[i].getBoundingClientRect();
+        if (pr.top > rect.bottom + 300) break;
+        visible.push(i + 1);
+      }
+      visible.forEach(n => renderPage(n));
+      // 方向预测：优先渲染滚动方向即将进入的 2 页（滚动不停顿也不白屏）
+      const dir = (body.scrollTop > (window._lastScrollTop || 0)) ? 1 : -1;
+      window._lastScrollTop = body.scrollTop;
+      for (let k = 1; k <= 2; k++) {
+        const n = lo + 1 + dir * k;
+        if (n >= 1 && n <= total) renderPage(n);
+      }
+      // 页码 = 可视区第一页（鼠标滚动时左上角页码实时跟随）
+      if (lo + 1 !== pdfCurrent) {
+        pdfCurrent = lo + 1;
+        document.getElementById('pdfPageInput').value = pdfCurrent;
+      }
+      const keep = new Set(visible);
+      renderedPages.forEach(n => {
+        if (!keep.has(n) && n >= 1 && n <= total) {
+          const p = children[n - 1];
+          if (p && p.getBoundingClientRect().top > rect.bottom + 2000) {
+            const c = p.querySelector('canvas');
+            if (c) { c.width = 0; c.height = 0; }
+            const tl = p.querySelector('.text-layer');
+            if (tl) tl.innerHTML = '';
+            renderedPages.delete(n);
+          }
+        }
+      });
+    });
+  }
+  document.getElementById('pdfBody').addEventListener('scroll', () => {
+    scheduleRender();
+  });
+  document.getElementById('pdfBody').addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); pdfSetZoom(pdfZoom + (e.deltaY < 0 ? 0.1 : -0.1)); }
+  }, { passive: false });
+
+  function pdfPrev() { if (pdfCurrent > 1) pdfGoto(pdfCurrent - 1); }
+  function pdfNext() { if (pdfCurrent < pdfTotal) pdfGoto(pdfCurrent + 1); }
+  function pdfGoto(v) {
+    const p = parseInt(v, 10);
+    if (isNaN(p) || p < 1) { document.getElementById('pdfPageInput').value = pdfCurrent; return; }
+    if (pdfTotal && p > pdfTotal) { document.getElementById('pdfPageInput').value = pdfCurrent; return; }
+    pdfCurrent = p;
+    document.getElementById('pdfPageInput').value = p;
+    const target = document.querySelector(`#pdfBody .pdf-page[data-page="${p}"]`);
+    if (target) target.scrollIntoView({ block: 'start' });
+    scheduleRender();
+  }
+
+  // ══════════════ Markdown 页流 ══════════════
+  let mdTotal = 0, mdCurrent = 1, mdLoading = false, mdStopped = false;
+  function mdAppendPage(page) {
+    return new Promise(async (resolve) => {
+      const api = window.pywebview && window.pywebview.api;
+      if (!api || !window._bookId || mdLoading) { resolve(); return; }
+      mdLoading = true;
+      try {
+        const r = await api.get_pages_text(window._bookId, page, 6);
+        if (!r || !r.ok || !r.pages || !r.pages.length) { mdStopped = true; mdLoading = false; resolve(); return; }
+        mdStopped = false;
+        mdTotal = r.total;
+        const box = document.getElementById('mdContent');
+        const frag = document.createElement('div');
+        r.pages.forEach(pg => {
+          const paper = document.createElement('div');
+          paper.className = 'paper' + (window._mdHlPage === pg.page ? ' hl' : '');
+          paper.dataset.page = pg.page;
+          paper.innerHTML = `<span class="page-head">p.${pg.page}</span><div class="md">${pg.text.trim() ? mdToHtml(pg.text) : `<em>${t('emptyPage')}</em>`}</div>`;
+          applyMdMarks(pg.page, paper);
+          frag.appendChild(paper);
+          mdCurrent = pg.page;
+        });
+        box.appendChild(frag);
+        document.getElementById('mdPageInput').value = mdCurrent;
+        document.getElementById('mdTotal').textContent = '/ ' + mdTotal;
+        if (mdCurrent >= mdTotal) {
+          mdStopped = true;
+          const end = document.createElement('div');
+          end.className = 'empty';
+          end.textContent = t('endOfBook');
+          box.appendChild(end);
+        }
+      } catch (e) { mdStopped = true; }
+      mdLoading = false;
+      resolve();
+    });
+  }
+  async function mdResetFrom(page) {
+    window._mdHlPage = page;
+    document.getElementById('mdContent').innerHTML = '';
+    mdLoading = false;
+    await mdAppendPage(page);
+    document.getElementById('mdContent').scrollTop = 0;
+  }
+  function mdPrev() { if (mdCurrent > 1) mdResetFrom(Math.max(1, mdCurrent - 6)); }
+  function mdNext() { if (mdCurrent < mdTotal) mdResetFrom(mdCurrent + 1); }
+  function mdGoto(v) {
+    const p = parseInt(v, 10);
+    if (p >= 1 && (!mdTotal || p <= mdTotal)) mdResetFrom(p);
+    else document.getElementById('mdPageInput').value = mdCurrent;
+  }
+  let mdScrollRaf = null;
+  document.getElementById('mdContent').addEventListener('scroll', () => {
+    if (mdScrollRaf) return;
+    mdScrollRaf = requestAnimationFrame(() => {
+      mdScrollRaf = null;
+      const el = document.getElementById('mdContent');
+      if (!mdStopped && el.scrollTop + el.clientHeight >= el.scrollHeight - 600 && mdCurrent < mdTotal) {
+        mdAppendPage(mdCurrent + 1);
+      }
+    });
+  });
+
+  // ══════════════ markdown 渲染（mdToHtml 见 renderer.js） ══════════════
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // ══════════════ 标注系统（后端 marks.json 持久化，跨窗口/跨启动） ══════════════
+  let _marksData = {}; // {page: {md_hl:[], md_ul:[], pdf_hl_rects:[], pdf_ul_rects:[]}}
+  async function loadMarks() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api || !window._bookId) return;
+    try {
+      const r = await api.get_marks(window._bookId);
+      if (r && r.ok) _marksData = r.data || {};
+    } catch (e) { _marksData = {}; }
+  }
+  function persistMark(page, key, payload) {
+    const api = window.pywebview && window.pywebview.api;
+    if (api && window._bookId) {
+      try { api.save_marks(window._bookId, page, key, payload); } catch (e) { /* ignore */ }
+    }
+  }
+  function getMarksFor(bookId, page) { return _marksData[page] || {}; }
+  function saveMdMark(bookId, page, text, type) {
+    const key = type === 'hl' ? 'md_hl' : 'md_ul';
+    (_marksData[page] = _marksData[page] || {})[key] = _marksData[page][key] || [];
+    _marksData[page][key].push(text);
+    persistMark(page, key, [text]);
+  }
+  function savePdfRects(bookId, page, rects, type) {
+    const key = type === 'hl' ? 'pdf_hl_rects' : 'pdf_ul_rects';
+    (_marksData[page] = _marksData[page] || {})[key] = _marksData[page][key] || [];
+    _marksData[page][key] = _marksData[page][key].concat(rects);
+    persistMark(page, key, rects);
+  }
+  function renderAnnotRects(pageEl, rects, type) {
+    let layer = pageEl.querySelector('.annot-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'annot-layer';
+      pageEl.appendChild(layer);
+    }
+    rects.forEach(rt => {
+      const d = document.createElement('div');
+      d.className = type === 'hl' ? 'annot-rect hl' : 'annot-rect ul';
+      d.style.left = (rt.x0 * 100) + '%';
+      d.style.top = (rt.y0 * 100) + '%';
+      d.style.width = Math.max(0.5, (rt.x1 - rt.x0) * 100) + '%';
+      d.style.height = Math.max(0.5, (rt.y1 - rt.y0) * 100) + '%';
+      layer.appendChild(d);
+    });
+  }
+  function applyPdfAnnotations(page, pageEl) {
+    const marks = getMarksFor(window._bookId, page);
+    (marks.pdf_hl_rects || []).forEach(rt => renderAnnotRects(pageEl, [rt], 'hl'));
+    (marks.pdf_ul_rects || []).forEach(rt => renderAnnotRects(pageEl, [rt], 'ul'));
+  }
+  function showAnnotBar(x, y) {
+    const bar = document.getElementById('annotBar');
+    bar.classList.add('show');
+    const bw = bar.offsetWidth, bh = bar.offsetHeight;
+    bar.style.left = Math.max(8, Math.min(x, window.innerWidth - bw - 10)) + 'px';
+    bar.style.top = Math.max(10, y - bh - 12) + 'px';
+  }
+  function hideAnnotBar() { document.getElementById('annotBar').classList.remove('show'); }
+  document.addEventListener('mousedown', (e) => {
+    if (!e.target.closest || !e.target.closest('#annotBar')) hideAnnotBar();
+  });
+  function annotApply(type) {
+    hideAnnotBar();
+    if (window._selMode === 'md') annotMarkdown(type);
+    else if (window._selMode === 'pdf') annotPdfSelection(type);
+    window._selMode = null;
+  }
+  function annotMarkdown(type) {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const text = range.toString();
+    if (!text.trim()) return;
+    const container = range.commonAncestorContainer;
+    const el = container.nodeType === 1 ? container : container.parentElement;
+    const paperEl = el && el.closest ? el.closest('.paper') : null;
+    const page = paperEl ? parseInt(paperEl.dataset.page, 10) : mdCurrent;
+    const wrapEl = document.createElement(type === 'hl' ? 'mark' : 'u');
+    try {
+      const frag = range.extractContents();
+      wrapEl.appendChild(frag);
+      range.insertNode(wrapEl);
+      saveMdMark(window._bookId, page, text, type);
+      toast(type === 'hl' ? '🖍 已荧光笔标记' : 'U 已下划线标记');
+    } catch (e) { /* ignore */ }
+  }
+  // PDF 标注：按选中的实际几何区域叠加高亮（精确贴合，跨行也精确）
+  function annotPdfSelection(type) {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const pageEl = window._selPageEl;
+    const page = window._selPage;
+    if (!pageEl || !page) return;
+    const prect = pageEl.getBoundingClientRect();
+    if (!prect.width || !prect.height) return;
+    const rects = [];
+    const clientRects = range.getClientRects();
+    for (let i = 0; i < clientRects.length; i++) {
+      const r = clientRects[i];
+      if (r.width < 1 || r.height < 1) continue;
+      const x0 = Math.max(0, (r.left - prect.left) / prect.width);
+      const y0 = Math.max(0, (r.top - prect.top) / prect.height);
+      const x1 = Math.min(1, (r.right - prect.left) / prect.width);
+      const y1 = Math.min(1, (r.bottom - prect.top) / prect.height);
+      if (x1 <= x0 || y1 <= y0) continue;
+      rects.push({ x0, y0, x1, y1 });
+    }
+    if (!rects.length) return;
+    savePdfRects(window._bookId, page, rects, type);
+    renderAnnotRects(pageEl, rects, type);
+    toast(type === 'hl' ? '🖍 已荧光笔标记' : 'U 已下划线标记');
+  }
+  function collectSelectedSpans(range) {
+    const spans = [];
+    let root = range.commonAncestorContainer;
+    if (root.nodeType === 3) root = root.parentElement;
+    const layer = root && root.closest ? root.closest('.text-layer') : null;
+    if (!layer) return spans;
+    layer.querySelectorAll('span').forEach(sp => {
+      const r = document.createRange();
+      r.selectNodeContents(sp);
+      if (range.intersectsNode(sp)) spans.push(sp);
+    });
+    return spans;
+  }
+  function applyMdMarks(page, rootEl) {
+    const marks = getMarksFor(window._bookId, page);
+    (marks.md_hl || []).forEach(t => wrapTextIn(rootEl, t, 'mark'));
+    (marks.md_ul || []).forEach(t => wrapTextIn(rootEl, t, 'u'));
+  }
+  function wrapTextIn(rootEl, text, tag) {
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const idx = node.nodeValue.indexOf(text);
+      if (idx >= 0) {
+        const parent = node.parentNode;
+        const before = node.splitText(idx);
+        const mid = before.splitText(text.length);
+        const wrap = document.createElement(tag);
+        parent.insertBefore(wrap, mid);
+        wrap.appendChild(before);
+        return true;
+      }
+    }
+    return false;
+  }
+  // PDF.js 文字层选词 → 工具栏
+  document.getElementById('pdfBody').addEventListener('mouseup', (e) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed && sel.rangeCount) {
+      const range = sel.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      const el = container.nodeType === 1 ? container : container.parentElement;
+      if (el && el.closest && el.closest('.text-layer')) {
+        const pageEl = el.closest('.pdf-page');
+        window._selMode = 'pdf';
+        window._selPageEl = pageEl;
+        window._selPage = pageEl ? parseInt(pageEl.dataset.page, 10) : pdfCurrent;
+        showAnnotBar(e.clientX, e.clientY);
+        return;
+      }
+    }
+    hideAnnotBar();
+  });
+  document.getElementById('mdContent').addEventListener('mouseup', (e) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed && sel.rangeCount) {
+      const range = sel.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      const el = container.nodeType === 1 ? container : container.parentElement;
+      if (el && el.closest && el.closest('.paper .md')) {
+        window._selMode = 'md';
+        showAnnotBar(e.clientX, e.clientY);
+        return;
+      }
+    }
+    hideAnnotBar();
+  });
+
+  // ══════════════ 加载流程 ══════════════
+  async function loadBook() {
+    const api = window.pywebview && window.pywebview.api;
+    if (!api) return;
+    const r = await api.get_viewer_data();
+    if (!r || !r.ok) { document.getElementById('bookTitle').textContent = t('noBook'); return; }
+    document.getElementById('bookTitle').textContent = r.title;
+    document.getElementById('bookMeta').textContent = `${r.pages} pages · ${r.chunks} chunks`;
+    window._bookId = r.book_id;
+    window._apiUrl = r.api_url;
+    window._apiToken = r.api_token || '';
+    // 初始模式：外部跳转可指定 mode（pdf/md），默认 PDF（不再默认分栏）
+    const initMode = (r.target && r.target.mode === 'md') ? 'md' : 'pdf';
+    switchMode(initMode);
+    await loadMarks(); // 先加载标注（渲染时会应用）
+    const secList = document.getElementById('secList');
+    secList.innerHTML = r.sections.map((s, idx) =>
+      `<div class="sec" onclick="mdGoSection(${idx})">${esc(s.section)}</div>`
+    ).join('') || `<div class="empty">—</div>`;
+    window._sections = r.sections;
+    // 起始页：跳转目标或第 1 页
+    const startPage = (r.target && r.target.page) ? r.target.page : 1;
+    window._startPage = startPage;
+    window._mdHlPage = startPage;
+    pdfOpen();          // PDF.js 打开（异步）
+    await mdResetFrom(startPage);
+    if (r.target && r.target.page) toast(t('jumped'));
+  }
+  function mdGoSection(idx) {
+    document.querySelectorAll('.sec').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.sec')[idx].classList.add('active');
+    const sec = window._sections[idx];
+    const el = document.getElementById('mdCurSec');
+    if (el) el.textContent = sec.section;
+    const p = sec.page_start || 1;
+    mdResetFrom(p);
+    pdfGoto(p);
+  }
+
+  window.addEventListener('pywebviewready', () => {
+    document.getElementById('tabPdf').textContent = t('pdfTab');
+    document.getElementById('tabMd').textContent = t('mdTab');
+    loadBook();
+  });
+  setTimeout(() => {
+    if (document.getElementById('bookTitle').textContent === '…' && window.pywebview && window.pywebview.api) {
+      loadBook();
+    }
+  }, 2000);
+</script>
+</body>
+</html>
